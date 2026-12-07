@@ -106,6 +106,9 @@ public:
     memset(&_controls, 0, sizeof(_controls));
     strcpy(_controls.fanMode, "auto");
     strcpy(_controls.lampMode, "auto");
+    // Paksa PATCH mute=false saat boot agar sisa mute dari sesi sebelumnya dibersihkan.
+    _controls.alarmMute = false;
+    _controls.muteLocalResetDirty = true;
 
     memset(&_alarm, 0, sizeof(_alarm));
     strcpy(_alarm.status, "normal");
@@ -150,18 +153,24 @@ public:
 
   void setRemoteActuatorModes(const char* fanMode, const char* lampMode) {
     if (_mutex && xSemaphoreTake(_mutex, pdMS_TO_TICKS(50)) == pdTRUE) {
-      strncpy(_controls.fanMode, fanMode, sizeof(_controls.fanMode) - 1);
-      _controls.fanMode[sizeof(_controls.fanMode) - 1] = '\0';
-      strncpy(_controls.lampMode, lampMode, sizeof(_controls.lampMode) - 1);
-      _controls.lampMode[sizeof(_controls.lampMode) - 1] = '\0';
-      _controls.hasRemoteUpdate = true;
+      // Hanya tandai perubahan nyata; polling 2 detik tidak boleh menerapkan ulang mode
+      // yang sama dan mengganggu state lokal.
+      bool changed = (strncmp(_controls.fanMode, fanMode, sizeof(_controls.fanMode)) != 0) ||
+                     (strncmp(_controls.lampMode, lampMode, sizeof(_controls.lampMode)) != 0);
+      if (changed) {
+        strncpy(_controls.fanMode, fanMode, sizeof(_controls.fanMode) - 1);
+        _controls.fanMode[sizeof(_controls.fanMode) - 1] = '\0';
+        strncpy(_controls.lampMode, lampMode, sizeof(_controls.lampMode) - 1);
+        _controls.lampMode[sizeof(_controls.lampMode) - 1] = '\0';
+        _controls.hasRemoteUpdate = true;
+      }
       xSemaphoreGive(_mutex);
     }
   }
 
   void setRemoteAlarmMute(bool muted) {
     if (_mutex && xSemaphoreTake(_mutex, pdMS_TO_TICKS(50)) == pdTRUE) {
-      if (!_controls.muteLocalResetDirty) {
+      if (!_controls.muteLocalResetDirty && _controls.alarmMute != muted) {
         _controls.alarmMute = muted;
         _controls.hasRemoteUpdate = true;
       }
@@ -208,18 +217,41 @@ public:
     }
   }
 
-  bool consumeAlarmDirty(AlarmStateSnapshot& outAlarm, bool& muteDirty, bool& muteVal) {
+  /**
+   * Ambil snapshot alarm/mute untuk dikirim, TANPA menghapus flag dirty.
+   * Flag hanya boleh dibersihkan lewat ackAlarmPush() setelah HTTP PATCH sukses,
+   * supaya kegagalan kirim tidak menghilangkan niat mute/unmute lokal.
+   */
+  bool getAlarmForPush(AlarmStateSnapshot& outAlarm, bool& muteDirty, bool& muteVal) {
     bool anyDirty = false;
     if (_mutex && xSemaphoreTake(_mutex, pdMS_TO_TICKS(50)) == pdTRUE) {
       anyDirty = _alarm.dirty || _controls.muteLocalResetDirty;
       outAlarm = _alarm;
       muteDirty = _controls.muteLocalResetDirty;
       muteVal = _controls.alarmMute;
-      _alarm.dirty = false;
-      _controls.muteLocalResetDirty = false;
       xSemaphoreGive(_mutex);
     }
     return anyDirty;
+  }
+
+  /**
+   * Tandai data yang baru terkirim sebagai bersih, tetapi hanya jika nilainya belum
+   * berubah lagi selama PATCH berjalan. Nilai yang berubah tetap dirty untuk kiriman berikutnya.
+   */
+  void ackAlarmPush(const AlarmStateSnapshot& sent, bool muteDirty, bool muteVal) {
+    if (_mutex && xSemaphoreTake(_mutex, pdMS_TO_TICKS(50)) == pdTRUE) {
+      bool sameAlarm = (_alarm.active == sent.active) &&
+                       (_alarm.buzzer == sent.buzzer) &&
+                       (strcmp(_alarm.status, sent.status) == 0) &&
+                       (strcmp(_alarm.reason, sent.reason) == 0);
+      if (sameAlarm) {
+        _alarm.dirty = false;
+      }
+      if (muteDirty && _controls.alarmMute == muteVal) {
+        _controls.muteLocalResetDirty = false;
+      }
+      xSemaphoreGive(_mutex);
+    }
   }
 
   void setThresholds(const ThresholdSnapshot& th) {

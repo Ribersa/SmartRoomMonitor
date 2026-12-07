@@ -30,11 +30,14 @@
 #define INTERVAL_CONTROL_POLL_MS        2000UL    // Ambil /room1/actuator & /room1/alarm/mute (FR-06 <= 7s)
 #define INTERVAL_THRESHOLD_POLL_MS      30000UL   // Sinkronisasi /room1/thresholds dari Firebase Console
 #define INTERVAL_HISTORY_LOG_MS         600000UL  // Simpan 1 titik /room1/history tiap 10 menit (144 titik/24 jam, UML UC-07)
+#define HISTORY_PUSH_RETRY_MS           60000UL   // Percobaan ulang simpan history yang gagal (jangan tiap loop)
 #define HISTORY_RETENTION_SEC           86400UL   // Retensi grafik 24 jam (86400 detik)
 #define WARMUP_ENS160_MS                180000UL  // Masa pemanasan 3 menit bebas alarm palsu (FR-03, NFR-06)
 #define WARMUP_BASELINE_START_MS        120000UL  // Mulai sampling baseline TVOC di menit ke-2 s.d. ke-3
 #define DEBOUNCE_EVENT_MS               60000UL   // Debounce pencatatan event bahaya 60 detik (FR-01)
+#define EVENT_FLUSH_RETRY_MS            30000UL   // Percobaan ulang kirim event yang gagal (jangan tiap loop)
 #define ALARM_REARM_MS                  60000UL   // Mute berakhir otomatis bila bahaya belum mereda (UML UC-10)
+#define ALARM_SYNC_RETRY_MS             2000UL    // Jeda percobaan ulang PATCH /alarm yang gagal
 #define WIFI_RECONNECT_INTERVAL_MS      5000UL    // Coba sambung ulang Wi-Fi non-blocking (NFR-02)
 #define FIREBASE_TOKEN_REFRESH_MS       3000000UL // Refresh idToken Auth tiap 50 menit (exp 60 menit)
 

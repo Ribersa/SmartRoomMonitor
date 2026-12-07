@@ -20,7 +20,10 @@ FirebaseManager::FirebaseManager()
     _lastControlPollMs(0),
     _lastThresholdPollMs(0),
     _lastHistoryLogMs(0),
+    _lastHistoryPushAttemptMs(0),
     _lastHistoryPruneMs(0),
+    _lastAlarmSyncMs(0),
+    _lastEventFlushAttemptMs(0),
     _initialThresholdLoaded(false) {}
 
 void FirebaseManager::begin(SharedState* shared, TimeManager* timeMgr) {
@@ -207,9 +210,16 @@ void FirebaseManager::syncAlarmIfDirty() {
   AlarmStateSnapshot alarmSt;
   bool muteDirty = false;
   bool muteVal = false;
-  if (!_shared->consumeAlarmDirty(alarmSt, muteDirty, muteVal)) {
+  if (!_shared->getAlarmForPush(alarmSt, muteDirty, muteVal)) {
     return;
   }
+
+  // Jangan hammer server saat PATCH gagal; dirty tetap disimpan untuk dicoba lagi.
+  unsigned long now = millis();
+  if (_lastAlarmSyncMs != 0 && (now - _lastAlarmSyncMs < ALARM_SYNC_RETRY_MS)) {
+    return;
+  }
+  _lastAlarmSyncMs = now;
 
   JsonDocument doc;
   doc["active"] = alarmSt.active;
@@ -227,6 +237,11 @@ void FirebaseManager::syncAlarmIfDirty() {
   int code = httpRequest("PATCH", buildRtdbUrl("/alarm"), body, resp);
   if (code == 401) {
     _idToken = "";
+  }
+  if (code == 200) {
+    // Baru bersihkan flag setelah server mengonfirmasi; nilai yang berubah lagi tetap dirty.
+    _shared->ackAlarmPush(alarmSt, muteDirty, muteVal);
+    _lastAlarmSyncMs = 0;
   }
   publishNetworkStatus(code, false);
 }
@@ -306,6 +321,11 @@ void FirebaseManager::pushHistoryIfDue() {
   if (_lastHistoryLogMs != 0 && (now - _lastHistoryLogMs < INTERVAL_HISTORY_LOG_MS)) {
     return;
   }
+  // Backoff: kegagalan PUT tidak boleh diulang tiap iterasi loop (200 ms).
+  if (_lastHistoryPushAttemptMs != 0 &&
+      (now - _lastHistoryPushAttemptMs < HISTORY_PUSH_RETRY_MS)) {
+    return;
+  }
 
   if (!_timeMgr || !_timeMgr->isSynced()) {
     return;
@@ -335,9 +355,11 @@ void FirebaseManager::pushHistoryIfDue() {
   char subPathBuf[40];
   snprintf(subPathBuf, sizeof(subPathBuf), "/history/%llu", (unsigned long long)epochSec);
   String resp;
+  _lastHistoryPushAttemptMs = now;
   int code = httpRequest("PUT", buildRtdbUrl(subPathBuf), body, resp);
   if (code == 200) {
     _lastHistoryLogMs = now;
+    _lastHistoryPushAttemptMs = 0;
   } else if (code == 401) {
     _idToken = "";
   }
@@ -351,6 +373,8 @@ void FirebaseManager::pruneOldHistoryIfDue() {
   if (!_timeMgr || !_timeMgr->isSynced()) {
     return;
   }
+  // Tandai percobaan lebih dulu agar kegagalan tidak memicu retry tiap iterasi loop.
+  _lastHistoryPruneMs = now;
 
   uint64_t cutoffEpoch = _timeMgr->getEpochSeconds() - HISTORY_RETENTION_SEC;
   String url = String(FIREBASE_RTDB_URL) + String(FIREBASE_ROOM_PATH) + "/history.json?shallow=true&auth=" + _idToken;
@@ -373,13 +397,28 @@ void FirebaseManager::pruneOldHistoryIfDue() {
         if (deleted >= 5) break;
       }
     }
-    _lastHistoryPruneMs = now;
   }
 }
 
 void FirebaseManager::flushEventQueue() {
+  unsigned long now = millis();
   EventItem ev;
+
+  // Antrean kosong: tidak perlu request dan boleh langsung kirim event berikutnya.
+  if (!_shared->peekEvent(ev)) {
+    _lastEventFlushAttemptMs = 0;
+    return;
+  }
+
+  // Backoff: kegagalan POST tidak boleh diulang tiap iterasi loop (200 ms).
+  if (_lastEventFlushAttemptMs != 0 &&
+      (now - _lastEventFlushAttemptMs < EVENT_FLUSH_RETRY_MS)) {
+    return;
+  }
+  _lastEventFlushAttemptMs = now;
+
   uint8_t sentCount = 0;
+  bool hadFailure = false;
 
   while (_shared->peekEvent(ev) && sentCount < 3) {
     uint64_t tsMs = ev.timestampMs;
@@ -405,8 +444,14 @@ void FirebaseManager::flushEventQueue() {
       if (code == 401) {
         _idToken = "";
       }
+      hadFailure = true;
       break;
     }
+  }
+
+  // Semua batch sukses: reset agar batch/event berikutnya bisa langsung dikirim.
+  if (!hadFailure) {
+    _lastEventFlushAttemptMs = 0;
   }
 }
 

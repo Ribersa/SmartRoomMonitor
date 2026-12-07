@@ -28,7 +28,10 @@ private:
   unsigned long _lastControlPollMs;
   unsigned long _lastThresholdPollMs;
   unsigned long _lastHistoryLogMs;
+  unsigned long _lastHistoryPushAttemptMs;
   unsigned long _lastHistoryPruneMs;
+  unsigned long _lastAlarmSyncMs;
+  unsigned long _lastEventFlushAttemptMs;
   bool _initialThresholdLoaded;
 
   static void taskEntry(void* pvParameters);
