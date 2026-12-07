@@ -8,11 +8,11 @@ Direktori ini memuat kode program mikrokontroler **ESP32-S3** untuk membaca sens
 
 * **Mikrokontroler:** ESP32-S3 DevKitC-1 N16R8 (Dual-core Xtensa LX7 @ 240 MHz, 16MB Flash, 8MB PSRAM, USB Type-C)
 * **Sensor Mikroklimat:** Sensirion SHT30-D (I2C `0x44`) — Suhu presisi ±0.2°C & RH ±2%
-* **Sensor Kualitas Udara:** ScioSense ENS160 (I2C `0x52`) — AQI (1–5 UBA), TVOC (ppb), eCO2 (ppm)
+* **Sensor Kualitas Udara:** ScioSense ENS160 (I2C `0x53`) — AQI (1–5 UBA), TVOC (ppb), eCO2 (ppm)
 * **Sensor Presensi:** Hilink HLK-LD2410 (UART2 @ 256000 baud) — mmWave 24 GHz
 * **Sensor Cahaya:** Rohm BH1750 (I2C `0x23`) — Iluminansi Lux (0–65535 lx)
 * **Aktuator:**
-  * Modul Driver MOSFET D4184 (`GPIO 7`) $\rightarrow$ Kipas DC 5V (PWM 25 kHz)
+  * Modul Driver MOSFET D4184 (`GPIO 7`) $\rightarrow$ Kipas DC 5V (ON/OFF)
   * Modul Relay 1-Channel 5V (`GPIO 15`) $\rightarrow$ Bohlam Lampu USB 5V
   * Modul Active Buzzer 5V (`GPIO 6`) $\rightarrow$ Alarm Keamanan & Peringatan Bahaya
 
@@ -31,7 +31,7 @@ Direktori ini memuat kode program mikrokontroler **ESP32-S3** untuk membaca sens
 | **GPIO 17** | HLK-LD2410 | **UART TX (ESP32)** | Mengirim perintah ke RX radar |
 | **GPIO 16** | HLK-LD2410 | **Digital IN (OUT)** | *(Opsional)* Sinyal deteksi cepat |
 | **GPIO 6** | Modul Active Buzzer | **Digital OUT** | Alarm jam malam (22:00-06:00) & bahaya |
-| **GPIO 7** | Modul MOSFET D4184 | **PWM OUT (LEDC)** | Kontrol RPM kipas 5V halus (25 kHz) |
+| **GPIO 7** | Modul MOSFET D4184 | **Digital OUT** | Saklar kipas 5V ON/OFF via gerbang MOSFET |
 | **GPIO 15** | Modul Relay 1-Channel | **Digital OUT** | Saklar otomatis lampu USB |
 | **GPIO 2** | Status LED | **Digital OUT** | Indikator visual koneksi Wi-Fi |
 

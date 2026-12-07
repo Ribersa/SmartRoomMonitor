@@ -18,7 +18,7 @@ Dokumen ini adalah spesifikasi perakitan breadboard dan arsitektur komunikasi kh
 | **GPIO 17** | HLK-LD2410 | **RX** | Output Serial UART | Mengirim konfigurasi radar (Koneksi silang: RX -> TX S3) |
 | **GPIO 16** | HLK-LD2410 | **OUT** | Input Digital GPIO | Sinyal interupsi deteksi cepat (*Active HIGH*) |
 | **GPIO 6** | Modul Active Buzzer | Sinyal / I/O | Output Digital | Alarm keamanan malam (22-06) & peringatan udara buruk |
-| **GPIO 7** | Modul MOSFET D4184 | PWM / TRIG | Output PWM (LEDC) | Pengaturan RPM halus kipas 5V (Target 25 kHz) |
+| **GPIO 7** | Modul MOSFET D4184 | TRIG | Digital OUT | Saklar kipas 5V ON/OFF (firmware produksi; bukan PWM) |
 | **GPIO 15** | Modul Relay 1 Channel | IN / Sinyal | Output Digital | Pemicu saklar lampu USB 5V (Otomatis gelap + ada orang) |
 | **GPIO 2** | LED Status Sistem | Anoda (+) | Output Digital | Indikator visual koneksi via resistor 330 Ω |
 
@@ -31,7 +31,7 @@ Dokumen ini adalah spesifikasi perakitan breadboard dan arsitektur komunikasi kh
 | **BH1750** | `0x23` (ADDR ke GND) | `0x5C` (ADDR ke VCC) | Iluminansi Cahaya Ruangan (Lux) |
 | **AHT21** (on-board ENS) | `0x38` | Tetap | Suhu Internal Komponen Gas (Pembanding) |
 | **Sensirion SHT30-D** | `0x44` (ADDR ke GND) | `0x45` (ADDR ke VCC) | Suhu Ruangan Murni (±0.2°C) & Kelembapan (±2% RH) |
-| **ENS160** | `0x52` (ADDR ke GND) | `0x53` (ADDR ke VCC) | Kualitas Udara (AQI 1-5 UBA, TVOC ppb, eCO2 ppm) |
+| **ENS160** | `0x52` (ADDR ke GND) | `0x53` (ADDR ke VCC) | Kualitas Udara (AQI 1-5 UBA, TVOC ppb, eCO2 ppm). **Modul terpasang memakai `0x53`.** |
 
 ---
 

@@ -25,7 +25,7 @@ Untuk melindungi modul sensor 3.3V agar tidak rusak terkena tegangan 5V, gunakan
 
 ========================= JUMPER COMMON GROUND (WAJIB) =========================
   Hubungkan (-) Rel Biru Atas ke (-) Rel Biru Bawah menggunakan seutas kabel jumper hitam.
-  Semua sinyal digital (I2C, UART, PWM, Relay) WAJIB berbagi referensi ground yang sama!
+  Semua sinyal digital (I2C, UART, Relay, MOSFET) WAJIB berbagi referensi ground yang sama!
 ==============================================================================
 ```
 
@@ -44,7 +44,7 @@ Untuk melindungi modul sensor 3.3V agar tidak rusak terkena tegangan 5V, gunakan
 | **GPIO 17** | Radar HLK-LD2410 | **RX** | 3.3V UART | **Koneksi Silang:** RX Radar menerima dari TX ESP32 (GPIO 17) |
 | **GPIO 16** | Radar HLK-LD2410 | **OUT** | 3.3V Digital | *(Opsional)* Pin interupsi sinyal deteksi cepat |
 | **GPIO 6** | Modul Buzzer Pasif | **I/O / SIG** | 3.3V / 5V | Driver Transistor PNP Active-LOW (LOW = Bunyi) |
-| **GPIO 7** | Modul MOSFET D4184 | **TRIG / PWM** | 3.3V PWM | Kontrol kecepatan kipas 5V via gerbang MOSFET |
+| **GPIO 7** | Modul MOSFET D4184 | **TRIG** | Digital 3.3V | Saklar kipas 5V ON/OFF via gerbang MOSFET |
 | **GPIO 15** | Modul Relay 1-Channel | **IN** | 3.3V / Open-Drain | Trigger Lampu (LOW = Relay ON, INPUT/Hi-Z = Relay OFF) |
 | **GPIO 2** | LED Indikator | **Anoda (+)** | 3.3V via 330Ω | *(Opsional)* Indikator visual aktivitas/koneksi |
 
@@ -90,7 +90,7 @@ Semua pin SDA digabung ke baris breadboard yang sama (GPIO 4), dan semua pin SCL
 
 #### A. Driver Kipas 5V (Modul MOSFET D4184)
 - **Sisi Kontrol (Pin Header):**
-  - `TRIG / PWM` $\rightarrow$ ESP32 **GPIO 7**
+  - `TRIG` $\rightarrow$ ESP32 **GPIO 7**
   - `GND` $\rightarrow$ Rel Bawah (-) [GND]
 - **Sisi Daya (Terminal Sekrup):**
   - `VIN (+)` $\rightarrow$ Rel Bawah (+) [5V]

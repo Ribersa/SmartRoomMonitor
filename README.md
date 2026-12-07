@@ -9,7 +9,7 @@
 
 Sistem pemantauan dan otomatisasi kondisi ruangan **real-time** berbasis **ESP32-S3**: memantau suhu dan kelembapan presisi (**Sensirion SHT30-D**), kualitas udara multi-parameter AQI/TVOC/eCO2 (**ScioSense ENS160**), intensitas cahaya ruangan (**Rohm BH1750**), dan pelacakan keberadaan manusia diam maupun bergerak (**Radar mmWave 24 GHz HLK-LD2410**). 
 
-Data dikirimkan secara kontinu via Wi-Fi ke **Firebase Realtime Database** dan divisualisasikan pada aplikasi mobile **Android Native (Kotlin + Jetpack Compose)**, lengkap dengan kontrol otomatis kipas (PWM MOSFET), saklar lampu adaptif (Relay), alarm jam malam (Buzzer), serta grafik riwayat kejadian 24 jam.
+Data dikirimkan secara kontinu via Wi-Fi ke **Firebase Realtime Database** dan divisualisasikan pada aplikasi mobile **Android Native (Kotlin + Jetpack Compose)**, lengkap dengan kontrol otomatis kipas (MOSFET), saklar lampu adaptif (Relay), alarm jam malam (Buzzer), serta grafik riwayat kejadian 24 jam.
 
 > [!IMPORTANT]
 > ## 🔥 MULAI DI SINI — Kontrak Firebase untuk Aplikasi Android (SRS v1.0 & Sinkron UML)
@@ -35,6 +35,7 @@ Data dikirimkan secara kontinu via Wi-Fi ke **Firebase Realtime Database** dan d
 > * Panduan Aplikasi Android: [`app/README.md`](app/README.md)
 > * PRD (6 fitur / 3 fase): [`docs/prd.md`](docs/prd.md)
 > * Daftar Task Android: [`docs/tasks.md`](docs/tasks.md)
+> * Checklist Verifikasi SRS: [`docs/checklist-verifikasi-srs-v1.0.md`](docs/checklist-verifikasi-srs-v1.0.md)
 > * Spesifikasi UI & Prototipe: [`tampilan UI-refined/ui-spec.md`](tampilan%20UI-refined/ui-spec.md)
 > * Dokumen SRS Resmi (Baseline): [`docs/SRS-SmartRoomMonitor-v1.0.md`](docs/SRS-SmartRoomMonitor-v1.0.md)
 > * Sinkronisasi Hardware & SRS v1.0: [`docs/sinkronisasi-sensor-srs.md`](docs/sinkronisasi-sensor-srs.md)
@@ -67,7 +68,7 @@ Sistem dirancang berdasarkan **8 Kebutuhan Fungsional (FR)** dan **8 Kebutuhan N
 ```text
   [ SENSOR MIKROKLIMAT ]       [ SENSOR UDARA ]         [ SENSOR CAHAYA ]        [ RADAR PRESENSI ]
      Sensirion SHT30-D         ScioSense ENS160            Rohm BH1750           Hilink HLK-LD2410
-        (I2C 0x44)                (I2C 0x52)                (I2C 0x23)             (UART2 256000)
+        (I2C 0x44)                (I2C 0x53)                (I2C 0x23)             (UART2 256000)
              │                         │                         │                        │
              +─────────────────────────+─────────────────────────+                        │
                                        │ (Bus I2C: GPIO 4 & 5)                            │ (GPIO 17 & 18)
@@ -77,7 +78,7 @@ Sistem dirancang berdasarkan **8 Kebutuhan Fungsional (FR)** dan **8 Kebutuhan N
                                |          (Dual-Core 240 MHz, 16MB Flash, 8MB PSRAM)         |
                                +─────────────────────────────────────────────────────────────+
                                        │                      │                       │
-                (GPIO 7: PWM 25kHz)    │ (GPIO 15: Digital)   │ (GPIO 6: Digital)     │ (Wi-Fi 2.4 GHz)
+                (GPIO 7: ON/OFF)       │ (GPIO 15: Digital)   │ (GPIO 6: Digital)     │ (Wi-Fi 2.4 GHz)
                         ▼              ▼                      ▼                       ▼
                  [ Driver MOSFET ]  [ Modul Relay 5V ]  [ Active Buzzer ]    [ Firebase Realtime DB ]
                         │              │                      │                       │
@@ -99,7 +100,7 @@ Sistem dirancang berdasarkan **8 Kebutuhan Fungsional (FR)** dan **8 Kebutuhan N
 | **GPIO 18** | HLK-LD2410 | **UART RX (S3)** | Input data serial telemetri radar |
 | **GPIO 17** | HLK-LD2410 | **UART TX (S3)** | Output perintah konfigurasi radar |
 | **GPIO 6** | Modul Active Buzzer | **Digital OUT** | Alarm jam malam & bahaya udara |
-| **GPIO 7** | Modul MOSFET D4184 | **PWM OUT (LEDC)** | Kontrol RPM kipas 5V halus (25 kHz) |
+| **GPIO 7** | Modul MOSFET D4184 | **Digital OUT** | Saklar kipas 5V ON/OFF via gerbang MOSFET |
 | **GPIO 15** | Modul Relay 1-Channel | **Digital OUT** | Pemicu saklar bohlam USB 5V |
 | **GPIO 2** | Status LED | **Digital OUT** | Indikator visual koneksi Wi-Fi |
 

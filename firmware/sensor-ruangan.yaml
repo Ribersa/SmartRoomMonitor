@@ -92,7 +92,7 @@ sensor:
 
   # 3. Kualitas Udara dengan Kompensasi Lingkungan (ScioSense ENS160)
   - platform: ens160_i2c
-    address: 0x52
+    address: 0x53
     eco2:
       name: "Estimasi Karbon Dioksida (eCO2)"
       unit_of_measurement: "ppm"
