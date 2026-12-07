@@ -1,10 +1,16 @@
 package com.smartroommonitor.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.initializer
@@ -30,7 +36,7 @@ import kotlinx.coroutines.launch
 sealed interface AppState {
     data object Loading : AppState
     data object SignedOut : AppState
-    data class SignedIn(val uid: String, val role: Role) : AppState
+    data class SignedIn(val uid: String, val role: Role, val name: String? = null) : AppState
 }
 
 class AppViewModel(
@@ -53,19 +59,28 @@ class AppViewModel(
             _state.value = AppState.SignedOut
             return
         }
-        val cached = session.role
-        _state.value = AppState.SignedIn(uid, cached)
-        val fresh = users.fetchRole(uid)
-        if (fresh != Role.Unknown && fresh != cached) {
-            session.save(uid, fresh)
-            _state.value = AppState.SignedIn(uid, fresh)
-        }
+        // Peran/nama cache milik akun ini saja; jangan pakai cache akun lain.
+        val sameAccount = session.uid == uid
+        val cachedRole = if (sameAccount) session.role else Role.Unknown
+        val cachedName = if (sameAccount) session.name else null
+        _state.value = AppState.SignedIn(uid, cachedRole, cachedName)
+        val profile = users.fetch(uid)
+        if (profile.role == Role.Unknown) return
+        val name = profile.name ?: cachedName
+        session.save(uid, profile.role, name)
+        _state.value = AppState.SignedIn(uid, profile.role, name)
     }
 
     suspend fun onSignedIn(uid: String) {
-        val role = users.fetchRole(uid)
-        session.save(uid, role)
-        _state.value = AppState.SignedIn(uid, role)
+        val sameAccount = session.uid == uid
+        val cachedRole = if (sameAccount) session.role else Role.Unknown
+        val cachedName = if (sameAccount) session.name else null
+        val profile = users.fetch(uid)
+        // Saat offline rules tidak bisa dibaca: pertahankan peran cache, jangan timpa dengan Unknown.
+        val role = if (profile.role != Role.Unknown) profile.role else cachedRole
+        val name = profile.name ?: cachedName
+        if (role != Role.Unknown) session.save(uid, role, name)
+        _state.value = AppState.SignedIn(uid, role, name)
     }
 
     fun signOut() {
@@ -108,62 +123,83 @@ fun AppNavHost(
         )
 
         is AppState.SignedIn -> {
-            val dashVm: DashboardViewModel = viewModel(
-                key = "dash-${state.uid}",
-                factory = viewModelFactory {
-                    initializer {
-                        DashboardViewModel(
-                            source = container.roomCurrentDataSource,
-                            alarmSource = container.roomAlarmDataSource,
-                            dao = container.database.currentSnapshotDao(),
-                            role = state.role,
-                        )
+            // Store per sesi login: saat logout seluruh ViewModel dibersihkan sehingga
+            // listener Firebase ikut dilepas (PRD F1 "lepas listener"). Perubahan peran
+            // juga mengganti store agar VM memakai peran terbaru, bukan cache.
+            val sessionOwner = remember(state.uid, state.role) { SessionViewModelStoreOwner() }
+            DisposableEffect(sessionOwner) {
+                onDispose { sessionOwner.viewModelStore.clear() }
+            }
+            CompositionLocalProvider(LocalViewModelStoreOwner provides sessionOwner) {
+                val dashVm: DashboardViewModel = viewModel(
+                    key = "dash-${state.uid}",
+                    factory = viewModelFactory {
+                        initializer {
+                            DashboardViewModel(
+                                source = container.roomCurrentDataSource,
+                                alarmSource = container.roomAlarmDataSource,
+                                thresholdSource = container.thresholdDataSource,
+                                dao = container.database.currentSnapshotDao(),
+                                role = state.role,
+                            )
+                        }
                     }
-                }
-            )
-            val chartVm: ChartViewModel = viewModel(
-                key = "chart-${state.uid}",
-                factory = viewModelFactory {
-                    initializer {
-                        ChartViewModel(
-                            history = container.historyDataSource,
-                            dao = container.database.historyDao(),
-                            prefs = container.preferenceStore,
-                        )
+                )
+                val chartVm: ChartViewModel = viewModel(
+                    key = "chart-${state.uid}",
+                    factory = viewModelFactory {
+                        initializer {
+                            ChartViewModel(
+                                history = container.historyDataSource,
+                                dao = container.database.historyDao(),
+                                prefs = container.preferenceStore,
+                                thresholdSource = container.thresholdDataSource,
+                            )
+                        }
                     }
-                }
-            )
-            val eventVm: EventViewModel = viewModel(
-                key = "events-${state.uid}",
-                factory = viewModelFactory {
-                    initializer { EventViewModel(container.eventDataSource) }
-                }
-            )
-            val controlVm: ControlViewModel = viewModel(
-                key = "control-${state.uid}",
-                factory = viewModelFactory {
-                    initializer {
-                        ControlViewModel(
-                            actuatorSource = container.actuatorDataSource,
-                            currentSource = container.roomCurrentDataSource,
-                            thresholdSource = container.thresholdDataSource,
-                            role = state.role,
-                        )
+                )
+                val eventVm: EventViewModel = viewModel(
+                    key = "events-${state.uid}",
+                    factory = viewModelFactory {
+                        initializer { EventViewModel(container.eventDataSource) }
                     }
-                }
-            )
+                )
+                val controlVm: ControlViewModel = viewModel(
+                    key = "control-${state.uid}",
+                    factory = viewModelFactory {
+                        initializer {
+                            ControlViewModel(
+                                actuatorSource = container.actuatorDataSource,
+                                currentSource = container.roomCurrentDataSource,
+                                thresholdSource = container.thresholdDataSource,
+                                role = state.role,
+                            )
+                        }
+                    }
+                )
 
-            AppShell(
-                role = state.role,
-                email = container.authRepository.currentEmail ?: "",
-                themeMode = themeMode,
-                dashboard = dashVm,
-                chart = chartVm,
-                events = eventVm,
-                control = controlVm,
-                onThemeChange = onThemeChange,
-                onSignOut = appVm::signOut,
-            )
+                AppShell(
+                    role = state.role,
+                    name = state.name,
+                    email = container.authRepository.currentEmail ?: "",
+                    themeMode = themeMode,
+                    dashboard = dashVm,
+                    chart = chartVm,
+                    events = eventVm,
+                    control = controlVm,
+                    onThemeChange = onThemeChange,
+                    onSignOut = {
+                        appVm.signOut()
+                        // Kosongkan sinyal login agar akun yang sama bisa masuk lagi setelah keluar.
+                        loginVm.reset()
+                    },
+                )
+            }
         }
     }
+}
+
+/** Store per sesi login; dibersihkan saat logout agar ViewModel dan listener berhenti. */
+private class SessionViewModelStoreOwner : ViewModelStoreOwner {
+    override val viewModelStore: ViewModelStore = ViewModelStore()
 }

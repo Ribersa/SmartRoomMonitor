@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -49,20 +50,32 @@ fun ChartScreen(
     state: ChartUiState,
     onSelectMetric: (ChartMetric) -> Unit,
     onToggleExpanded: () -> Unit,
+    onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val app = LocalAppColors.current
+    // Muat ulang setiap tab Grafik dibuka agar data 24 jam tidak basi.
+    LaunchedEffect(Unit) { onRefresh() }
+
     val limit = when (state.metric) {
-        ChartMetric.Temperature -> 35.0
+        ChartMetric.Temperature -> state.thresholds.tempAlert
         ChartMetric.Humidity -> 60.0
-        ChartMetric.AirDelta -> 160.0
+        ChartMetric.AirDelta -> state.thresholds.airDeltaBad.toDouble()
     }
     val limitLabel = when (state.metric) {
-        ChartMetric.Temperature -> "Batas 35 °C"
+        ChartMetric.Temperature -> "Batas ${fmt(limit, "°C")}"
         ChartMetric.Humidity -> "Batas nyaman 60 %RH"
-        ChartMetric.AirDelta -> "Buruk ≥ 160 ppb"
+        ChartMetric.AirDelta -> "Buruk ≥ ${state.thresholds.airDeltaBad} ppb"
     }
-    val atLimit = state.points.count { it.valueOf(state.metric) >= limit }
+    // Bandingkan dengan garis ambang: suhu dan kelembapan eksklusif, udara buruk inklusif.
+    val atLimit = state.points.count {
+        val value = it.valueOf(state.metric)
+        when (state.metric) {
+            ChartMetric.Temperature -> value > limit
+            ChartMetric.Humidity -> value > limit
+            ChartMetric.AirDelta -> value >= limit
+        }
+    }
 
     Column(
         modifier
@@ -196,7 +209,8 @@ private fun MetricChips(
     val app = LocalAppColors.current
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (!state.expanded) {
-            Chip(label = "Suhu", active = true, onClick = { })
+            // Saat ringkas, tampilkan metrik yang benar-benar aktif (bisa hasil pilihan tersimpan).
+            Chip(label = state.metric.label, active = true, onClick = { })
             Chip(
                 label = "Metrik lain",
                 active = false,

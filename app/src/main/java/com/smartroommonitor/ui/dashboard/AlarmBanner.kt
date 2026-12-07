@@ -42,6 +42,8 @@ fun AlarmBanner(
     muteSending: Boolean,
     muteError: String?,
     onMute: () -> Unit,
+    suppressAirWarning: Boolean = false,
+    updatedAtLabel: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val app = LocalAppColors.current
@@ -80,6 +82,9 @@ fun AlarmBanner(
 
     if (!alarm.active) return
 
+    // FR-03/NFR-06: selama masa pemanasan ENS160, jangan tampilkan banner bahaya udara.
+    if (suppressAirWarning && alarm.reason == "air_bad") return
+
     Column(modifier.fillMaxWidth()) {
         Row(
             Modifier
@@ -107,6 +112,14 @@ fun AlarmBanner(
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp, lineHeight = 18.sp),
                     color = MaterialTheme.colorScheme.onBackground,
                 )
+                if (updatedAtLabel != null) {
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        updatedAtLabel,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 11.sp),
+                        color = app.faint,
+                    )
+                }
             }
         }
 

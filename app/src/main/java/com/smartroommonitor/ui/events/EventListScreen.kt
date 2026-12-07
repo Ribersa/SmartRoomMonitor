@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -44,10 +45,13 @@ private val ID = Locale("id", "ID")
 fun EventListScreen(
     state: EventUiState,
     onFilter: (EventFilter) -> Unit,
+    onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val app = LocalAppColors.current
     val visible = state.visible
+    // Muat ulang setiap tab Kejadian dibuka agar log 24 jam tetap terbaru.
+    LaunchedEffect(Unit) { onRefresh() }
 
     Column(
         modifier

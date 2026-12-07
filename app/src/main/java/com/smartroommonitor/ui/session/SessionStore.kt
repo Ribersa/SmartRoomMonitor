@@ -20,8 +20,16 @@ class SessionStore(context: Context) {
         get() = Role.from(prefs.getString(KEY_ROLE, null))
         private set(value) = prefs.edit().putString(KEY_ROLE, value.name).apply()
 
-    fun save(uid: String, role: Role) {
-        prefs.edit().putString(KEY_UID, uid).putString(KEY_ROLE, role.name).apply()
+    var name: String?
+        get() = prefs.getString(KEY_NAME, null)
+        private set(value) = prefs.edit().putString(KEY_NAME, value).apply()
+
+    fun save(uid: String, role: Role, name: String?) {
+        prefs.edit()
+            .putString(KEY_UID, uid)
+            .putString(KEY_ROLE, role.name)
+            .putString(KEY_NAME, name)
+            .apply()
     }
 
     fun clear() {
@@ -31,5 +39,6 @@ class SessionStore(context: Context) {
     private companion object {
         const val KEY_UID = "uid"
         const val KEY_ROLE = "role"
+        const val KEY_NAME = "name"
     }
 }

@@ -52,6 +52,8 @@ class EventDataSource(private val context: Context) {
         val snapshot = FirebaseDatabase.getInstance()
             .getReference("room1/events")
             .orderByChild("timestamp")
+            // Filter 24 jam di server agar `limitToLast` tidak membuang event dalam rentang.
+            .startAt(since.toDouble())
             .limitToLast(limit)
             .get()
             .await()

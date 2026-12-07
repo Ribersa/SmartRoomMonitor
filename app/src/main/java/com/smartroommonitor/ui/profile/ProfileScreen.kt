@@ -56,6 +56,7 @@ enum class ThemeMode(val key: String, val label: String) {
 @Composable
 fun ProfileScreen(
     role: Role,
+    name: String?,
     email: String,
     themeMode: ThemeMode,
     showLogoutDialog: Boolean,
@@ -96,23 +97,32 @@ fun ProfileScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    role.name.take(2).uppercase(),
+                    role.avatar,
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Spacer(Modifier.width(14.dp))
             Column {
+                val displayName = name?.takeIf { it.isNotBlank() }
                 Text(
-                    role.name,
+                    displayName ?: role.label,
                     style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp),
                     color = MaterialTheme.colorScheme.onSurface,
                 )
+                if (displayName != null) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        role.label,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Spacer(Modifier.height(3.dp))
                 Text(
                     email.ifBlank { "Tidak ada email" },
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = app.faint,
                 )
             }
         }
@@ -132,7 +142,8 @@ fun ProfileScreen(
                     Box(
                         Modifier
                             .weight(1f)
-                            .heightIn(min = 44.dp)
+                            // NFR-07: target tap minimal 48 dp.
+                            .heightIn(min = 48.dp)
                             .background(
                                 if (active) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant,
                                 RoundedCornerShape(10.dp),

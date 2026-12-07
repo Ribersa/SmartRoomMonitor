@@ -60,6 +60,7 @@ private enum class Tab(val label: String, val icon: ImageVector) {
 @Composable
 fun AppShell(
     role: Role,
+    name: String?,
     email: String,
     themeMode: ThemeMode,
     dashboard: DashboardViewModel,
@@ -90,19 +91,23 @@ fun AppShell(
                     state = chartState,
                     onSelectMetric = chart::selectMetric,
                     onToggleExpanded = chart::toggleExpanded,
+                    onRefresh = chart::refresh,
                 )
                 Tab.Kejadian -> EventListScreen(
                     state = eventState,
                     onFilter = events::selectFilter,
+                    onRefresh = events::refresh,
                 )
                 Tab.Kontrol -> ControlScreen(
                     state = controlState,
                     onFanMode = control::setFanMode,
                     onLampMode = control::setLampMode,
                     onMessageShown = control::consumeMessage,
+                    onBackToDashboard = { tab = Tab.Dashboard },
                 )
                 Tab.Profil -> ProfileScreen(
                     role = role,
+                    name = name,
                     email = email,
                     themeMode = themeMode,
                     showLogoutDialog = logoutDialog,

@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Air
-import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Thermostat
@@ -39,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.smartroommonitor.domain.model.Role
 import com.smartroommonitor.domain.model.RoomCurrent
 import com.smartroommonitor.domain.usecase.Freshness
 import com.smartroommonitor.ui.theme.LocalAppColors
@@ -54,6 +54,10 @@ private fun decimal(value: Double, digits: Int = 1): String =
 private fun clock(timestampMs: Long): String =
     SimpleDateFormat("HH:mm:ss", ID).format(Date(timestampMs))
 
+/** "Selasa, 3 Desember 2026" — mengikuti tanggal perangkat, bukan tanggal hardcoded. */
+private fun todayLabel(): String =
+    SimpleDateFormat("EEEE, d MMMM yyyy", ID).format(Date(System.currentTimeMillis()))
+
 @Composable
 fun DashboardScreen(
     state: DashboardUiState,
@@ -62,7 +66,13 @@ fun DashboardScreen(
 ) {
     val app = LocalAppColors.current
     val current = state.current
-    val showOffline = state.freshness != Freshness.Fresh
+    // Banner offline hanya untuk data yang sudah pernah masuk; saat belum ada data,
+    // layar menampilkan skeleton (layar 09) tanpa klaim offline.
+    val showOffline = current != null && state.freshness != Freshness.Fresh
+    // FR-03/NFR-06: masa pemanasan ENS160 tidak boleh memunculkan banner bahaya udara.
+    val warmingUp = current != null && (current.airWarmingUp || current.airLabel == "Memanaskan")
+    val suppressAirAlarm = warmingUp && state.alarm.reason == "air_bad"
+    val alarmVisible = state.alarm.isMuted || (state.alarm.active && !suppressAirAlarm)
 
     Column(
         modifier
@@ -76,7 +86,7 @@ fun DashboardScreen(
                 .padding(horizontal = 20.dp),
         ) {
             Spacer(Modifier.height(8.dp))
-            TopBar(subtitle = "Ruang 1 · Selasa, 24 November 2026", avatar = state.role.name.take(2).uppercase())
+            TopBar(subtitle = "Ruang 1 · ${todayLabel()}", avatar = state.role.avatar)
             StatusLine(freshness = state.freshness, timestampMs = current?.timestampMs ?: 0L)
             if (showOffline) {
                 OfflineBanner()
@@ -89,19 +99,25 @@ fun DashboardScreen(
                 muteSending = state.muteSending,
                 muteError = state.muteError,
                 onMute = onMute,
+                suppressAirWarning = warmingUp,
+                // Waktu acuan banner: waktu data terakhir dari perangkat (ms epoch).
+                // Waktu mulai alarm yang sebenarnya butuh field baru di room1/alarm.
+                updatedAtLabel = current
+                    ?.takeIf { it.timestampMs > 0L }
+                    ?.let { "Diperbarui ${clock(it.timestampMs)}" },
             )
-            if (state.alarm.active || state.alarm.isMuted) Spacer(Modifier.height(12.dp))
+            if (alarmVisible) Spacer(Modifier.height(12.dp))
 
             if (state.loading || current == null) {
                 LoadingCards()
             } else {
-                TemperatureCard(current, state.tempAlert)
+                TemperatureCard(current, state.thresholds.tempAlert)
                 Spacer(Modifier.height(10.dp))
                 HumidityCard(current)
                 Spacer(Modifier.height(10.dp))
-                AirCard(current)
+                AirCard(current, state.thresholds.airDeltaBad)
                 Spacer(Modifier.height(10.dp))
-                LightCard(current)
+                LightCard(current, state.thresholds.lightDarkLux)
                 Spacer(Modifier.height(10.dp))
                 PresenceCard(current)
                 Spacer(Modifier.height(20.dp))
@@ -110,7 +126,12 @@ fun DashboardScreen(
                 if (!state.role.canControl) {
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        "Anda masuk sebagai Pengunjung. Kontrol kipas, lampu, dan tombol MUTE tidak tersedia.",
+                        if (state.role == Role.Unknown) {
+                            "Peran akun belum terbaca. Aplikasi berjalan dengan hak baca saja; " +
+                                "periksa koneksi lalu masuk ulang sebagai Staff bila Anda pengelola ruangan."
+                        } else {
+                            "Anda masuk sebagai Pengunjung. Kontrol kipas, lampu, dan tombol MUTE tidak tersedia."
+                        },
                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 11.5.sp, lineHeight = 18.sp),
                         color = app.faint,
                     )
@@ -402,7 +423,7 @@ private fun HumidityCard(current: RoomCurrent) {
 }
 
 @Composable
-private fun AirCard(current: RoomCurrent) {
+private fun AirCard(current: RoomCurrent, airDeltaBad: Int) {
     val warming = current.airWarmingUp || current.airLabel == "Memanaskan"
     MetricCard(
         icon = Icons.Outlined.Air,
@@ -418,12 +439,12 @@ private fun AirCard(current: RoomCurrent) {
         },
         aux = if (warming) null else "AQI ${current.airAqi}",
         footLeft = if (warming) "Masa pemanasan 3 menit" else "Delta dari baseline",
-        footRight = if (warming) "Tanpa peringatan" else "Buruk ≥ 160 ppb",
+        footRight = if (warming) "Tanpa peringatan" else "Buruk ≥ $airDeltaBad ppb",
     )
 }
 
 @Composable
-private fun LightCard(current: RoomCurrent) {
+private fun LightCard(current: RoomCurrent, darkLux: Double) {
     MetricCard(
         icon = Icons.Outlined.WbSunny,
         label = "Cahaya",
@@ -432,7 +453,7 @@ private fun LightCard(current: RoomCurrent) {
         badge = current.lightLabel,
         badgeTone = if (current.lightLabel == "Gelap") BadgeTone.Warn else BadgeTone.Ok,
         footLeft = "Ambang gelap",
-        footRight = "40 lux",
+        footRight = "${decimal(darkLux, 0)} lux",
     )
 }
 
@@ -529,24 +550,4 @@ private fun LoadingCards() {
         color = app.faint,
         modifier = Modifier.padding(top = 6.dp),
     )
-}
-
-@Composable
-private fun ErrorNote(message: String) {
-    val app = LocalAppColors.current
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .background(app.dangerBg, RoundedCornerShape(14.dp))
-            .padding(12.dp),
-    ) {
-        Icon(
-            Icons.Outlined.ErrorOutline,
-            contentDescription = null,
-            tint = app.danger,
-            modifier = Modifier.size(16.dp),
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-    }
 }

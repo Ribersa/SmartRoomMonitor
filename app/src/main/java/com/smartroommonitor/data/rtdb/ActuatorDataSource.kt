@@ -56,7 +56,8 @@ class ActuatorDataSource(private val context: Context) {
     suspend fun setLampMode(mode: ActuatorMode) = write("lampMode", mode)
 
     private suspend fun write(key: String, mode: ActuatorMode) {
-        if (FirebaseApp.getApps(context).isEmpty()) return
+        // Jangan diam-diam "sukses" saat Firebase belum terinisialisasi; biar UI menampilkan gagal.
+        check(FirebaseApp.getApps(context).isNotEmpty()) { "Firebase belum dikonfigurasi" }
         reference().child(key).setValue(mode.wire).await()
     }
 }

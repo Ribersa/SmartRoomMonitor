@@ -53,6 +53,7 @@ fun ControlScreen(
     onFanMode: (ActuatorMode) -> Unit,
     onLampMode: (ActuatorMode) -> Unit,
     onMessageShown: () -> Unit,
+    onBackToDashboard: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val app = LocalAppColors.current
@@ -95,7 +96,7 @@ fun ControlScreen(
                 )
                 Spacer(Modifier.height(12.dp))
                 Button(
-                    onClick = { },
+                    onClick = onBackToDashboard,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp),
@@ -124,7 +125,7 @@ fun ControlScreen(
                 icon = Icons.Outlined.WindPower,
                 statusOn = state.fanOn,
                 mode = state.actuator.fanMode,
-                enabled = !offline && !state.sending,
+                enabled = !state.sending,
                 note = "Otomatis: menyala di atas ${d1(state.thresholds.tempFanOn)} °C, mati pada " +
                     "${d1(state.thresholds.tempFanOn - state.thresholds.tempFanHysteresis)} °C atau kurang.",
                 onSelect = onFanMode,
@@ -135,7 +136,7 @@ fun ControlScreen(
                 icon = Icons.Outlined.Lightbulb,
                 statusOn = state.lampOn,
                 mode = state.actuator.lampMode,
-                enabled = !offline && !state.sending,
+                enabled = !state.sending,
                 note = "Otomatis: menyala saat gelap (< ${d1(state.thresholds.lightDarkLux)} lux) dan ada orang; " +
                     "padam saat cahaya luar naik ${d1(state.thresholds.lightExternalHysteresisLux)} lux " +
                     "atau ruangan kosong ${state.thresholds.lampEmptyTimeoutSec} detik.",
@@ -278,7 +279,8 @@ private fun ModeCard(
                 Box(
                     Modifier
                         .weight(1f)
-                        .heightIn(min = 44.dp)
+                        // NFR-07/PRD F4.1.1: target tap minimal 48 dp.
+                        .heightIn(min = 48.dp)
                         .background(
                             if (active) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant,
                             RoundedCornerShape(10.dp),

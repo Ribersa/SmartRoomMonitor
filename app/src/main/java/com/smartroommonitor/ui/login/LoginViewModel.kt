@@ -36,6 +36,14 @@ class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
 
     fun togglePasswordVisibility() = _state.update { it.copy(passwordVisible = !it.passwordVisible) }
 
+    /**
+     * Bersihkan form dan sinyal login setelah keluar.
+     * Tanpa ini, masuk lagi dengan akun yang sama tidak memicu `LaunchedEffect(signedInUid)`.
+     */
+    fun reset() {
+        _state.value = LoginUiState()
+    }
+
     fun submit() {
         val current = _state.value
         if (current.loading) return

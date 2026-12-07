@@ -37,7 +37,8 @@ class RoomAlarmDataSource(private val context: Context) {
 
     /** Menulis `room1/alarm/mute`. Rules mengizinkan Staff dan Device saja. */
     suspend fun setMute(muted: Boolean) {
-        if (FirebaseApp.getApps(context).isEmpty()) return
+        // Jangan diam-diam "sukses" saat Firebase belum terinisialisasi; biar UI menampilkan gagal.
+        check(FirebaseApp.getApps(context).isNotEmpty()) { "Firebase belum dikonfigurasi" }
         reference().child("mute").setValue(muted).await()
     }
 }

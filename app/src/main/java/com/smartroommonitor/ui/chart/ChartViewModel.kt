@@ -7,6 +7,8 @@ import com.smartroommonitor.data.local.PreferenceStore
 import com.smartroommonitor.data.local.toEntity
 import com.smartroommonitor.data.local.toModel
 import com.smartroommonitor.data.rtdb.HistoryDataSource
+import com.smartroommonitor.data.rtdb.RoomThresholds
+import com.smartroommonitor.data.rtdb.ThresholdDataSource
 import com.smartroommonitor.domain.model.ChartMetric
 import com.smartroommonitor.domain.model.HistoryPoint
 import com.smartroommonitor.domain.usecase.MetricStats
@@ -23,6 +25,8 @@ data class ChartUiState(
     val expanded: Boolean = false,
     val loading: Boolean = true,
     val fromCache: Boolean = false,
+    /** Garis ambang grafik mengikuti `room1/thresholds`, bukan angka tetap. */
+    val thresholds: RoomThresholds = RoomThresholds(),
     val error: String? = null,
 ) {
     val stats: MetricStats? get() = points.statsFor(metric)
@@ -32,6 +36,7 @@ class ChartViewModel(
     private val history: HistoryDataSource,
     private val dao: HistoryDao,
     private val prefs: PreferenceStore,
+    private val thresholdSource: ThresholdDataSource,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -47,6 +52,11 @@ class ChartViewModel(
                         it.copy(points = cached.map { e -> e.toModel() }, loading = false, fromCache = true)
                     }
                 }
+            }
+        }
+        viewModelScope.launch {
+            thresholdSource.observe().collect { thresholds ->
+                _state.update { it.copy(thresholds = thresholds) }
             }
         }
         viewModelScope.launch { refresh() }

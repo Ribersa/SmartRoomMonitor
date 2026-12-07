@@ -85,11 +85,22 @@ class ControlViewModel(
             _state.update { it.copy(message = "Hanya Staff yang dapat mengubah mode.") }
             return
         }
+        // Firebase tetap mengantrekan tulisan saat offline; bedakan pesan sukses vs tertunda.
+        val pending = _state.value.freshness != Freshness.Fresh
         _state.update { it.copy(sending = true) }
         viewModelScope.launch {
             try {
                 block()
-                _state.update { it.copy(sending = false, message = "$label diperbarui.") }
+                _state.update {
+                    it.copy(
+                        sending = false,
+                        message = if (pending) {
+                            "$label akan diterapkan setelah perangkat tersambung."
+                        } else {
+                            "$label diperbarui."
+                        },
+                    )
+                }
             } catch (e: Exception) {
                 _state.update {
                     it.copy(sending = false, message = "$label gagal dikirim. Periksa koneksi.")

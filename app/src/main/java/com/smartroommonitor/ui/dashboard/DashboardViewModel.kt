@@ -7,6 +7,8 @@ import com.smartroommonitor.data.local.toEntity
 import com.smartroommonitor.data.local.toModel
 import com.smartroommonitor.data.rtdb.RoomAlarmDataSource
 import com.smartroommonitor.data.rtdb.RoomCurrentDataSource
+import com.smartroommonitor.data.rtdb.RoomThresholds
+import com.smartroommonitor.data.rtdb.ThresholdDataSource
 import com.smartroommonitor.domain.model.Role
 import com.smartroommonitor.domain.model.RoomAlarm
 import com.smartroommonitor.domain.model.RoomCurrent
@@ -19,15 +21,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Ambang default sampai `room1/thresholds` dimuat pada F4.4. */
-const val DEFAULT_TEMP_ALERT = 35.0
-
 data class DashboardUiState(
     val loading: Boolean = true,
     val current: RoomCurrent? = null,
     val freshness: Freshness = Freshness.NoData,
     val role: Role = Role.Unknown,
-    val tempAlert: Double = DEFAULT_TEMP_ALERT,
+    /** `room1/thresholds` — batas peringatan dibaca dari Firebase Console, bukan hardcoded. */
+    val thresholds: RoomThresholds = RoomThresholds(),
     val alarm: RoomAlarm = RoomAlarm(),
     val muteSending: Boolean = false,
     val muteError: String? = null,
@@ -37,6 +37,7 @@ data class DashboardUiState(
 class DashboardViewModel(
     private val source: RoomCurrentDataSource,
     private val alarmSource: RoomAlarmDataSource,
+    private val thresholdSource: ThresholdDataSource,
     private val dao: CurrentSnapshotDao,
     role: Role,
 ) : ViewModel() {
@@ -78,6 +79,12 @@ class DashboardViewModel(
         viewModelScope.launch {
             alarmSource.observe().collect { alarm ->
                 _state.update { it.copy(alarm = alarm) }
+            }
+        }
+
+        viewModelScope.launch {
+            thresholdSource.observe().collect { thresholds ->
+                _state.update { it.copy(thresholds = thresholds) }
             }
         }
 
