@@ -1,9 +1,9 @@
 <a id="readme-top"></a>
 
-[![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
+[![Contributors](https://img.shields.io/github/contributors/Ribersa/SmartRoomMonitor.svg?style=for-the-badge)](https://github.com/Ribersa/SmartRoomMonitor/graphs/contributors)
+[![Forks](https://img.shields.io/github/forks/Ribersa/SmartRoomMonitor.svg?style=for-the-badge)](https://github.com/Ribersa/SmartRoomMonitor/network/members)
+[![Stargazers](https://img.shields.io/github/stars/Ribersa/SmartRoomMonitor.svg?style=for-the-badge)](https://github.com/Ribersa/SmartRoomMonitor/stargazers)
+[![Issues](https://img.shields.io/github/issues/Ribersa/SmartRoomMonitor.svg?style=for-the-badge)](https://github.com/Ribersa/SmartRoomMonitor/issues)
 
 <br />
 <div align="center">
@@ -12,7 +12,7 @@
   <p align="center">
     Pemantau ruangan real-time: ESP32-S3 + Firebase + Android Compose
     <br />
-    <a href="tampilan UI-refined/ui-spec.md"><strong>Lihat prototipe 31 layar »</strong></a>
+    <a href="https://github.com/Ribersa/SmartRoomMonitor/tree/main/tampilan%20UI-refined"><strong>Lihat prototipe 31 layar »</strong></a>
     <br />
     <br />
     <a href="https://github.com/Ribersa/SmartRoomMonitor/issues/new?labels=bug">Report Bug</a>
@@ -48,7 +48,7 @@
 
 ## About The Project
 
-[![Dashboard Staff][product-screenshot]](tampilan%20UI-refined/ui-spec.md)
+[![Dashboard Staff](https://github.com/Ribersa/SmartRoomMonitor/raw/main/tampilan%20UI-refined/png/04%20Dashboard%20-%20Staff%20-%20Normal.png)](https://github.com/Ribersa/SmartRoomMonitor/tree/main/tampilan%20UI-refined)
 
 Sistem pemantauan dan otomatisasi ruangan real-time: ESP32-S3 membaca suhu (SHT30-D), kualitas udara AQI/TVOC/eCO2 (ENS160), cahaya (BH1750), dan kehadiran diam/bergerak (radar mmWave LD2410), lalu sinkron ke Firebase Realtime Database dan divisualisasikan di aplikasi Android — lengkap dengan kipas otomatis, lampu adaptif, alarm jam malam, grafik 24 jam, dan event log.
 
@@ -63,10 +63,10 @@ Kenapa proyek ini ada:
 
 ### Built With
 
-* [![Kotlin][Kotlin]][Kotlin-url]
-* [![Compose][Compose]][Compose-url]
-* [![Firebase][Firebase]][Firebase-url]
-* [![ESP32][ESP32]][ESP32-url]
+* [![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+* [![Compose](https://img.shields.io/badge/Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
+* [![Firebase](https://img.shields.io/badge/Firebase-DD2C00?style=for-the-badge&logo=firebase&logoColor=white)](https://firebase.google.com/)
+* [![ESP32](https://img.shields.io/badge/ESP32--S3-000000?style=for-the-badge&logo=espressif&logoColor=white)](https://www.espressif.com/en/products/socs/esp32-s3)
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -111,15 +111,15 @@ Login sebagai `staff@` untuk melihat tombol MUTE dan kontrol, atau `pengunjung@`
 
 | Dashboard Staff | Alarm aktif |
 |---|---|
-| <img src="tampilan%20UI-refined/png/04 Dashboard - Staff - Normal.png" width="250" alt="Dashboard"/> | <img src="tampilan%20UI-refined/png/07 Dashboard - Alarm aktif.png" width="250" alt="Alarm"/> |
+| <img src="https://github.com/Ribersa/SmartRoomMonitor/raw/main/tampilan%20UI-refined/png/04%20Dashboard%20-%20Staff%20-%20Normal.png" width="250" alt="Dashboard"/> | <img src="https://github.com/Ribersa/SmartRoomMonitor/raw/main/tampilan%20UI-refined/png/07%20Dashboard%20-%20Alarm%20aktif.png" width="250" alt="Alarm"/> |
 
 | Grafik 24 jam | Kontrol Staff |
 |---|---|
-| <img src="tampilan%20UI-refined/png/10 Grafik - Ada data.png" width="250" alt="Grafik"/> | <img src="tampilan%20UI-refined/png/15 Kontrol - Staff - Normal.png" width="250" alt="Kontrol"/> |
+| <img src="https://github.com/Ribersa/SmartRoomMonitor/raw/main/tampilan%20UI-refined/png/10%20Grafik%20-%20Ada%20data.png" width="250" alt="Grafik"/> | <img src="https://github.com/Ribersa/SmartRoomMonitor/raw/main/tampilan%20UI-refined/png/15%20Kontrol%20-%20Staff%20-%20Normal.png" width="250" alt="Kontrol"/> |
 
 Uji cepat: matikan ESP32 → banner *"Perangkat offline"* muncul ≤ 20 detik. Tekan MUTE saat alarm aktif → buzzer berhenti ≤ 7 detik.
 
-_Dokumen lengkap: [SRS v1.0](docs/SRS-SmartRoomMonitor-v1.0.md) · [PRD](docs/prd.md) · [Tasks](docs/tasks.md) · [spesifikasi UI](tampilan%20UI-refined/ui-spec.md) · [aturan agent](AGENTS.md)_
+_Dokumen lengkap: [SRS v1.0](docs/SRS-SmartRoomMonitor-v1.0.md) · [PRD](docs/prd.md) · [Tasks](docs/tasks.md) · [spesifikasi UI](https://github.com/Ribersa/SmartRoomMonitor/tree/main/tampilan%20UI-refined) · [aturan agent](AGENTS.md)_
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -178,21 +178,3 @@ Project Link: [https://github.com/Ribersa/SmartRoomMonitor](https://github.com/R
 * [Arduino ESP32](https://github.com/espressif/arduino-esp32)
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-[contributors-shield]: https://img.shields.io/github/contributors/Ribersa/SmartRoomMonitor.svg?style=for-the-badge
-[contributors-url]: https://github.com/Ribersa/SmartRoomMonitor/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/Ribersa/SmartRoomMonitor.svg?style=for-the-badge
-[forks-url]: https://github.com/Ribersa/SmartRoomMonitor/network/members
-[stars-shield]: https://img.shields.io/github/stars/Ribersa/SmartRoomMonitor.svg?style=for-the-badge
-[stars-url]: https://github.com/Ribersa/SmartRoomMonitor/stargazers
-[issues-shield]: https://img.shields.io/github/issues/Ribersa/SmartRoomMonitor.svg?style=for-the-badge
-[issues-url]: https://github.com/Ribersa/SmartRoomMonitor/issues
-[product-screenshot]: tampilan%20UI-refined/png/04 Dashboard - Staff - Normal.png
-[Kotlin]: https://img.shields.io/badge/Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white
-[Kotlin-url]: https://kotlinlang.org/
-[Compose]: https://img.shields.io/badge/Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white
-[Compose-url]: https://developer.android.com/compose
-[Firebase]: https://img.shields.io/badge/Firebase-DD2C00?style=for-the-badge&logo=firebase&logoColor=white
-[Firebase-url]: https://firebase.google.com/
-[ESP32]: https://img.shields.io/badge/ESP32--S3-000000?style=for-the-badge&logo=espressif&logoColor=white
-[ESP32-url]: https://www.espressif.com/en/products/socs/esp32-s3
