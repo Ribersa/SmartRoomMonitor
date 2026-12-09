@@ -1,4 +1,5 @@
 #include "FirebaseManager.h"
+#include "FirebaseRootCA.h"
 
 #if __has_include("secrets.h")
   #include "secrets.h"
@@ -30,7 +31,7 @@ void FirebaseManager::begin(SharedState* shared, TimeManager* timeMgr) {
   _shared = shared;
   _timeMgr = timeMgr;
 
-  _secureClient.setInsecure();
+  _secureClient.setCACert(FIREBASE_ROOT_CA);
 
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
