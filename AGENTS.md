@@ -33,8 +33,9 @@ Multi-room (selalu gunakan `room1`), web dashboard, OTA update, export PDF, kame
 ## 3. Aturan Keamanan, Kredensial & Tanggung Jawab Penulisan (WAJIB — NFR-03, NFR-04, FR-06)
 
 1. **Jangan pernah commit kredensial nyata:** Dilarang keras memasukkan `secrets.h`, `secrets.yaml`, `google-services.json`, `.env`, SSID/password Wi-Fi pribadi, Firebase Web API Key, password akun, atau URL RTDB proyek aktif ke dalam kode, log, dokumentasi, maupun riwayat commit Git.
-2. Selalu gunakan file template berakhiran `.example` (`secrets.h.example`) dengan nilai placeholder dan verifikasi `.gitignore` sebelum commit.
-3. **Kepatuhan RBAC (`firebase/database.rules.json`):**
+2. **Larangan membaca `secrets.h` / `secret.h` (Konfirmasi Dua Tahap):** AI coding agent **dilarang membaca, membuka, atau memeriksa isi `secrets.h` / `secret.h`** dengan tool atau perintah apa pun, kecuali pengguna memintanya secara eksplisit **dan** telah menjawab konfirmasi ulang satu kali lagi dari agen. Meskipun disetujui, nilai rahasia tetap tidak boleh dicetak. File template (`secrets.h.example`, `secrets.yaml.example`) tetap **boleh dibaca** seperti biasa.
+3. Selalu gunakan file template berakhiran `.example` (`secrets.h.example`) dengan nilai placeholder dan verifikasi `.gitignore` sebelum commit.
+4. **Kepatuhan RBAC (`firebase/database.rules.json`):**
    - Tanpa login: akses ditolak total.
    - `Pengunjung`: hanya baca `/room1` dan `/users/{uid}` miliknya. UI Android **wajib menyembunyikan atau menonaktifkan** kontrol kipas, lampu, dan tombol MUTE bagi peran `Pengunjung`.
    - `Staff`: boleh baca `/room1`, dan menulis perintah **hanya** ke:
@@ -43,7 +44,7 @@ Multi-room (selalu gunakan `room1`), web dashboard, OTA update, export PDF, kame
      - `room1/alarm/mute` (`true` / `false`)
    - `thresholds`: hanya diubah oleh admin melalui **Firebase Console** (bukan ditulis dari aplikasi Android).
    - `Device` (ESP32-S3): satu-satunya penulis `room1/current`, `room1/alarm/{active, buzzer, status, reason}`, `room1/history`, dan `room1/events`.
-4. **PENTING — Penyelarasan UML Sequence Diagram (UC-03, UC-04, UC-06):**
+5. **PENTING — Penyelarasan UML Sequence Diagram (UC-03, UC-04, UC-06):**
    - **Aplikasi Android DILARANG menulis ke `room1/events` maupun `room1/alarm/buzzer`.** Evaluasi bahaya (suhu > 35°C, udara buruk, jam malam), aktivasi buzzer lokal, dan pencatatan `room1/events` dikerjakan secara otonom oleh **ESP32-S3 (`Device`)** agar memenuhi **FR-06** (alarm tetap bunyi saat internet putus), **NFR-03** (`Pengunjung` tetap *read-only*), dan mencegah duplikasi log kejadian dari banyak klien HP.
 
 ---
