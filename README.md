@@ -1,113 +1,77 @@
-<a id="readme-top"></a>
+<h1 align="center">
+  SmartRoomMonitor 🏠
+  <br>
+  <img src="https://github.com/Ribersa/SmartRoomMonitor/raw/main/tampilan%20UI-refined/png/04%20Dashboard%20-%20Staff%20-%20Normal.png" alt="SmartRoomMonitor dashboard" title="SmartRoomMonitor dashboard" width="250">
+  <br>
+</h1>
+<p align="center" style="font-size: 1.2rem;">Primitives to build a simple, real-time, role-based IoT room monitor: ESP32-S3 sensors, Firebase sync, Android Compose UI.</p>
 
-[![Contributors](https://img.shields.io/github/contributors/Ribersa/SmartRoomMonitor.svg?style=for-the-badge)](https://github.com/Ribersa/SmartRoomMonitor/graphs/contributors)
-[![Forks](https://img.shields.io/github/forks/Ribersa/SmartRoomMonitor.svg?style=for-the-badge)](https://github.com/Ribersa/SmartRoomMonitor/network/members)
-[![Stargazers](https://img.shields.io/github/stars/Ribersa/SmartRoomMonitor.svg?style=for-the-badge)](https://github.com/Ribersa/SmartRoomMonitor/stargazers)
-[![Issues](https://img.shields.io/github/issues/Ribersa/SmartRoomMonitor.svg?style=for-the-badge)](https://github.com/Ribersa/SmartRoomMonitor/issues)
+> [Read the SRS v1.0](docs/SRS-SmartRoomMonitor-v1.0.md) |
+> [See the 31-screen prototype](https://github.com/Ribersa/SmartRoomMonitor/tree/main/tampilan%20UI-refined) |
+> [Agent contract](AGENTS.md)
 
-<br />
-<div align="center">
-  <h3 align="center">🏠 SmartRoomMonitor</h3>
+<hr />
 
-  <p align="center">
-    Pemantau ruangan real-time: ESP32-S3 + Firebase + Android Compose
-    <br />
-    <a href="https://github.com/Ribersa/SmartRoomMonitor/tree/main/tampilan%20UI-refined"><strong>Lihat prototipe 31 layar »</strong></a>
-    <br />
-    <br />
-    <a href="https://github.com/Ribersa/SmartRoomMonitor/issues/new?labels=bug">Report Bug</a>
-    &middot;
-    <a href="https://github.com/Ribersa/SmartRoomMonitor/issues/new?labels=enhancement">Request Feature</a>
-  </p>
-</div>
+[![Contributors](https://img.shields.io/github/contributors/Ribersa/SmartRoomMonitor.svg)](https://github.com/Ribersa/SmartRoomMonitor/graphs/contributors)
+[![Forks](https://img.shields.io/github/forks/Ribersa/SmartRoomMonitor.svg)](https://github.com/Ribersa/SmartRoomMonitor/network/members)
+[![Stargazers](https://img.shields.io/github/stars/Ribersa/SmartRoomMonitor.svg)](https://github.com/Ribersa/SmartRoomMonitor/stargazers)
+[![Issues](https://img.shields.io/github/issues/Ribersa/SmartRoomMonitor.svg)](https://github.com/Ribersa/SmartRoomMonitor/issues)
 
-<details>
-  <summary>Table of Contents</summary>
-  <ol>
-    <li>
-      <a href="#about-the-project">About The Project</a>
-      <ul>
-        <li><a href="#built-with">Built With</a></li>
-      </ul>
-    </li>
-    <li>
-      <a href="#getting-started">Getting Started</a>
-      <ul>
-        <li><a href="#prerequisites">Prerequisites</a></li>
-        <li><a href="#installation">Installation</a></li>
-      </ul>
-    </li>
-    <li><a href="#usage">Usage</a></li>
-    <li><a href="#roadmap">Roadmap</a></li>
-    <li><a href="#contributing">Contributing</a></li>
-    <li><a href="#license">License</a></li>
-    <li><a href="#contact">Contact</a></li>
-    <li><a href="#acknowledgments">Acknowledgments</a></li>
-  </ol>
-</details>
+[![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Compose](https://img.shields.io/badge/Jetpack_Compose-4285F4?logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
+[![Firebase](https://img.shields.io/badge/Firebase-DD2C00?logo=firebase&logoColor=white)](https://firebase.google.com/)
+[![ESP32-S3](https://img.shields.io/badge/ESP32--S3-000000?logo=espressif&logoColor=white)](https://www.espressif.com/en/products/socs/esp32-s3)
 
-## About The Project
+## The problem
 
-[![Dashboard Staff](https://github.com/Ribersa/SmartRoomMonitor/raw/main/tampilan%20UI-refined/png/04%20Dashboard%20-%20Staff%20-%20Normal.png)](https://github.com/Ribersa/SmartRoomMonitor/tree/main/tampilan%20UI-refined)
+You need to monitor a room's temperature, air quality, light, and human presence in real time — and you want it accessible from a phone. You also want fans and lamps to react automatically, alarms to sound on danger (even offline), and staff vs visitor access to be enforced. Finally, it should follow a documented spec ([SRS v1.0](docs/SRS-SmartRoomMonitor-v1.0.md)) so firmware and app never disagree on data shapes.
 
-Sistem pemantauan dan otomatisasi ruangan real-time: ESP32-S3 membaca suhu (SHT30-D), kualitas udara AQI/TVOC/eCO2 (ENS160), cahaya (BH1750), dan kehadiran diam/bergerak (radar mmWave LD2410), lalu sinkron ke Firebase Realtime Database dan divisualisasikan di aplikasi Android — lengkap dengan kipas otomatis, lampu adaptif, alarm jam malam, grafik 24 jam, dan event log.
+## This solution
 
-Kenapa proyek ini ada:
+This repo offers both ends of the pipeline. The **ESP32-S3 firmware** (`firmware/`) reads SHT30-D (temp/RH), ENS160 (AQI/TVOC/eCO2), BH1750 (lux), and HLK-LD2410 mmWave radar (still/moving presence) on a dual-core FreeRTOS split, then syncs to **Firebase Realtime Database** under `/room1/*`. The **Android app** (`app/`, Kotlin + Jetpack Compose, MVVM) renders dashboard, 24h graphs, event log, controls, and an emergency MUTE — all driven by the contract in [firebase/schema-v0.9.json](firebase/schema-v0.9.json) and [firebase/database.rules.json](firebase/database.rules.json).
 
-* Pemantauan suhu/udara manual baru sadar setelah penghuni tidak nyaman
-* Kipas dan lampu menyala terus saat ruangan kosong — boros energi
-* Tidak ada deteksi aktivitas jam malam 22:00–06:00
-* Sensor PIR biasa gagal mendeteksi orang diam/duduk/tidur — radar mmWave solusinya
+Key behaviors:
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+- Live dashboard every 5s, offline banner if data stalls > 15s
+- Auto fan (hysteresis 31/30 °C), adaptive lamp, night alarm 22:00–06:00
+- MUTE by Staff in ≤ 2 taps / ≤ 7s; Visitors stay read-only
+- 24h graph (144 points @ 10 min) + filterable event log
 
-### Built With
+## Table of Contents
 
-* [![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
-* [![Compose](https://img.shields.io/badge/Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
-* [![Firebase](https://img.shields.io/badge/Firebase-DD2C00?style=for-the-badge&logo=firebase&logoColor=white)](https://firebase.google.com/)
-* [![ESP32](https://img.shields.io/badge/ESP32--S3-000000?style=for-the-badge&logo=espressif&logoColor=white)](https://www.espressif.com/en/products/socs/esp32-s3)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Project structure](#project-structure)
+- [Firebase contract](#firebase-contract)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [Contributors](#contributors)
+- [License](#license)
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+## Installation
 
-## Getting Started
+This project has two installable parts: the Android app and the ESP32-S3 firmware. Both need the same Firebase project (see [firebase/README.md](firebase/README.md)).
 
-Untuk menjalankan lokal, ikuti langkah singkat berikut.
+> You need JDK 17+, Android SDK (`platforms;android-35` + `build-tools;35.0.0`), and a Firebase project with Email/Password auth enabled. Firmware additionally needs Arduino CLI + ESP32 core.
 
-### Prerequisites
+```powershell
+git clone https://github.com/Ribersa/SmartRoomMonitor.git
 
-* JDK 17+ (diuji JDK 21) dan Android SDK (`platforms;android-35` + `build-tools;35.0.0`)
-* Akun Firebase + file `google-services.json` (di-ignore, jangan di-commit)
-* Arduino CLI + core ESP32 (khusus firmware)
+# 1. Firebase: enable Auth, import schema-v0.9.json, publish database.rules.json
+# 2. Put google-services.json in app/ (package com.smartroommonitor, git-ignored)
+# 3. Set sdk.dir in local.properties
 
-### Installation
+# Android (APK: app/build/outputs/apk/debug/app-debug.apk)
+.\gradlew.bat :app:assembleDebug
 
-1. Clone repo
-   ```sh
-   git clone https://github.com/Ribersa/SmartRoomMonitor.git
-   ```
-2. Setup Firebase — ikuti [firebase/README.md](firebase/README.md): aktifkan Auth Email/Password, impor `schema-v0.9.json`, publish `database.rules.json`
-3. Taruh `google-services.json` di `app/` (package `com.smartroommonitor`)
-4. Isi `local.properties` di root
-   ```properties
-   sdk.dir=C\:\\path\\ke\\Android\\sdk
-   ```
-5. Build Android
-   ```powershell
-   .\gradlew.bat :app:assembleDebug
-   ```
-   APK: `app/build/outputs/apk/debug/app-debug.apk`
-6. Build firmware (opsional)
-   ```powershell
-   Copy-Item firmware\smartroom_esp32s3_firebase\secrets.h.example firmware\smartroom_esp32s3_firebase\secrets.h
-   powershell -File tools\build-firmware.ps1
-   ```
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+# Firmware (optional, FQBN esp32:esp32:esp32s3)
+Copy-Item firmware\smartroom_esp32s3_firebase\secrets.h.example firmware\smartroom_esp32s3_firebase\secrets.h
+powershell -File tools\build-firmware.ps1
+```
 
 ## Usage
 
-Login sebagai `staff@` untuk melihat tombol MUTE dan kontrol, atau `pengunjung@` (kontrol disembunyikan / read-only).
+Log in as `staff@` to see MUTE + controls, or `pengunjung@` for read-only.
 
 | Dashboard Staff | Alarm aktif |
 |---|---|
@@ -117,27 +81,47 @@ Login sebagai `staff@` untuk melihat tombol MUTE dan kontrol, atau `pengunjung@`
 |---|---|
 | <img src="https://github.com/Ribersa/SmartRoomMonitor/raw/main/tampilan%20UI-refined/png/10%20Grafik%20-%20Ada%20data.png" width="250" alt="Grafik"/> | <img src="https://github.com/Ribersa/SmartRoomMonitor/raw/main/tampilan%20UI-refined/png/15%20Kontrol%20-%20Staff%20-%20Normal.png" width="250" alt="Kontrol"/> |
 
-Uji cepat: matikan ESP32 → banner *"Perangkat offline"* muncul ≤ 20 detik. Tekan MUTE saat alarm aktif → buzzer berhenti ≤ 7 detik.
+Quick checks: kill ESP32 power → offline banner ≤ 20s. Trigger alarm → Staff MUTE stops the buzzer ≤ 7s.
 
-_Dokumen lengkap: [SRS v1.0](docs/SRS-SmartRoomMonitor-v1.0.md) · [PRD](docs/prd.md) · [Tasks](docs/tasks.md) · [spesifikasi UI](https://github.com/Ribersa/SmartRoomMonitor/tree/main/tampilan%20UI-refined) · [aturan agent](AGENTS.md)_
+Full docs: [SRS v1.0](docs/SRS-SmartRoomMonitor-v1.0.md) · [PRD](docs/prd.md) · [Tasks](docs/tasks.md) · [UI spec](https://github.com/Ribersa/SmartRoomMonitor/tree/main/tampilan%20UI-refined)
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+## Project structure
+
+```text
+app/          # Android Kotlin + Compose (MVVM, Coroutines/StateFlow)
+firmware/     # ESP32-S3 dual-core + tests/
+firebase/     # schema-v0.9.json, database.rules.json, setup guide
+docs/         # SRS v1.0, PRD, tasks, wiring, UML
+tools/        # build-firmware.ps1
+AGENTS.md     # mandatory contract for AI coding agents
+```
+
+Sensor wiring: I2C GPIO 4/5 → SHT30 `0x44`, ENS160 `0x53`, BH1750 `0x23`; radar LD2410 UART RX18/TX17; buzzer GPIO 6; fan GPIO 7; lamp relay GPIO 15. Details: [pinout & wiring](docs/lembar_panduan_pinout_dan_wiring_esp32s3.md).
+
+## Firebase contract
+
+App and firmware agree on one schema — never rename keys or enum strings (`"Staff"`, `"Pengunjung"`, `"auto"`, `"on"`, `"off"`, `"aktif"`, `"dibungkam"`, …) without updating both sides plus [schema](firebase/schema-v0.9.json) and [rules](firebase/database.rules.json):
+
+- `users/{uid}/role` — `"Pengunjung"` (read-only) or `"Staff"` (control + mute)
+- `room1/current` — live sensors + `timestamp` ms (offline if older than 15s)
+- `room1/actuator` — Staff writes `fanMode` / `lampMode`
+- `room1/alarm` — Staff writes `mute`; ESP32 owns `active`/`buzzer`/`status`
+- `room1/history` — last 144 points @ 10 min for 24h graphs
+- `room1/events` — written by ESP32 only, never by the app
 
 ## Roadmap
 
-- [x] Firmware ESP32-S3 dual-core + Firebase RTDB sync
-- [x] Aplikasi Compose: auth, dashboard, alarm + MUTE, kontrol, grafik, event log
-- [x] SRS v1.0, PRD, 31 layar prototipe + UI spec
-- [ ] Pengujian fisik + kalibrasi threshold (suhu, udara, lux, radar)
-- [ ] Hardening RBAC + audit checklist SRS
+- [x] Dual-core firmware + Firebase RTDB sync
+- [x] Compose app: auth, dashboard, alarm + MUTE, controls, graphs, events
+- [x] SRS v1.0, PRD, 31-screen prototype + UI spec
+- [ ] Physical testing + threshold calibration
+- [ ] RBAC hardening + SRS checklist audit
 
-See the [open issues](https://github.com/Ribersa/SmartRoomMonitor/issues) for a full list of proposed features (and known issues).
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+See the [open issues](https://github.com/Ribersa/SmartRoomMonitor/issues) for proposed features and known issues.
 
 ## Contributing
 
-Kontribusi sangat diharapkan — ini proyek kuliah tim, pola yang dipakai: fork, branch `feat/*` / `fix/*`, PR ke `main`.
+Contributions are what make this team project work. Any contributions you make are **greatly appreciated**.
 
 1. Fork the Project
 2. Create your Feature Branch (`git checkout -b feat/AmazingFeature`)
@@ -145,36 +129,21 @@ Kontribusi sangat diharapkan — ini proyek kuliah tim, pola yang dipakai: fork,
 4. Push to the Branch (`git push origin feat/AmazingFeature`)
 5. Open a Pull Request
 
-Aturan main wajib (kontrak Firebase, RBAC, pinout): baca [AGENTS.md](AGENTS.md) dulu.
+Read [AGENTS.md](AGENTS.md) first — it holds the Firebase contract, RBAC matrix, and pinout rules.
 
-### Top contributors:
+## Contributors
 
 <a href="https://github.com/Ribersa/SmartRoomMonitor/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=Ribersa/SmartRoomMonitor" alt="contrib.rocks image" />
+  <img src="https://contrib.rocks/image?repo=Ribersa/SmartRoomMonitor" alt="contributors" />
 </a>
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+| Nama | NIM | Modul |
+|---|---|---|
+| Deswiryawan Saragih | 241111008 | PO / M3 — kehadiran, alarm |
+| Akhmad Zakariya | 241111010 | SM / M2 — udara, grafik |
+| Fattih Kuwaka Bekti | 241111005 | M4 — cahaya, lampu |
+| Ahmad Syakir Lathifuddin | 241111026 | M1 — suhu, kipas |
 
 ## License
 
-Proyek tugas kuliah **Rekayasa Perangkat Lunak (RPL)** — bebas dipakai dan dimodifikasi untuk pembelajaran.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## Contact
-
-Deswiryawan Saragih (PO) — via [Issues](https://github.com/Ribersa/SmartRoomMonitor/issues)
-
-Project Link: [https://github.com/Ribersa/SmartRoomMonitor](https://github.com/Ribersa/SmartRoomMonitor)
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## Acknowledgments
-
-* [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
-* [Img Shields](https://shields.io)
-* [Firebase RTDB Docs](https://firebase.google.com/docs/database)
-* [Jetpack Compose](https://developer.android.com/compose) · [Kotlin](https://kotlinlang.org)
-* [Arduino ESP32](https://github.com/espressif/arduino-esp32)
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+Course project for **Rekayasa Perangkat Lunak (RPL)** — free to use and modify for learning.
