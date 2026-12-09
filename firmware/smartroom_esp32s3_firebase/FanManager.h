@@ -3,7 +3,7 @@
 #include "config.h"
 
 // ==============================================================================
-// FanManager.h - Pengendali Kipas 5V DC via MOSFET D4184 (SRS v0.9 FR-02)
+// FanManager.h - Pengendali Kipas 5V DC via MOSFET D4184 (SRS v1.0 FR-02)
 // Mendukung threshold suhu dinamis dari /room1/thresholds di Firebase.
 // ==============================================================================
 

@@ -8,7 +8,7 @@
 #include "config.h"
 
 // ==============================================================================
-// SensorManager.h - Pengelola 4 Sensor Produksi SRS v0.9 & Sinkron UML
+// SensorManager.h - Pengelola 4 Sensor Produksi SRS v1.0 & Sinkron UML
 // SHT30-D (M1), ENS160 + Warm-up 3 Menit & Baseline airDelta (M2),
 // HLK-LD2410B 3-Layer (M3), BH1750 (M4)
 // ==============================================================================

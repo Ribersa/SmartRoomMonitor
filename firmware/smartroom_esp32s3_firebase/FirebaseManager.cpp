@@ -8,7 +8,7 @@
 #endif
 
 // ==============================================================================
-// FirebaseManager.cpp - Implementasi Task Cloud Core 0 (Sinkron UML & SRS v0.9)
+// FirebaseManager.cpp - Implementasi Task Cloud Core 0 (Sinkron UML & SRS v1.0)
 // ==============================================================================
 
 FirebaseManager::FirebaseManager()

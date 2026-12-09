@@ -1,6 +1,6 @@
 // ==============================================================================
 // smartroom_esp32s3_firebase.ino - FIRMWARE PRODUKSI DUAL-CORE ESP32-S3 + FIREBASE
-// Proyek: SmartRoomMonitor (RPL) - Sinkron SRS v0.9 & Pemodelan UML
+// Proyek: SmartRoomMonitor (RPL) - Sinkron SRS v1.0 & Pemodelan UML
 // Arsitektur:
 //   - Core 1 (loop): UART Radar LD2410B (256kbps), I2C (SHT30, ENS160, BH1750),
 //                    Baseline airDelta (NFR-06), Kipas Histeresis, Lampu Adaptif +200Lx,
@@ -42,7 +42,7 @@ void tungguDenganRadar(unsigned long durasiMs) {
 
 void tampilkanMenuSerial() {
   Serial.println(F("\n---------------------------------------------------------------------"));
-  Serial.println(F("  SmartRoomMonitor ESP32-S3 (Firebase RTDB Produksi - SRS v0.9 / UML)"));
+  Serial.println(F("  SmartRoomMonitor ESP32-S3 (Firebase RTDB Produksi - SRS v1.0 / UML)"));
   Serial.println(F("  Perintah Serial Debug: [s] Status | [x] Toggle Mute | [h] Bantuan"));
   Serial.println(F("---------------------------------------------------------------------\n"));
 }

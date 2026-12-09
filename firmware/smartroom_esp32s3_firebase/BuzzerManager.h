@@ -3,7 +3,7 @@
 #include "config.h"
 
 // ==============================================================================
-// BuzzerManager.h - Driver Buzzer Pasif Active-LOW & Evaluator Alarm SRS v0.9
+// BuzzerManager.h - Driver Buzzer Pasif Active-LOW & Evaluator Alarm SRS v1.0
 // Menangani FR-01 (Suhu > 35°C), FR-03 (Udara Buruk pasca warm-up),
 // FR-05 (Jam Malam 22:00-06:00), dan FR-06 (Alarm Lokal Offline + Mute Darurat).
 // ==============================================================================

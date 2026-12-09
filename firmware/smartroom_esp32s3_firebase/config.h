@@ -2,9 +2,9 @@
 #include <Arduino.h>
 
 // ==============================================================================
-// config.h - Sentralisasi Konfigurasi Hardware, Pinout, dan Parameter SRS v0.9
+// config.h - Sentralisasi Konfigurasi Hardware, Pinout, dan Parameter SRS v1.0
 // Proyek: SmartRoomMonitor (RPL) - Firmware Produksi ESP32-S3 + Firebase RTDB
-// Diselaraskan penuh dengan Dokumen Pemodelan UML & SRS v0.9.
+// Diselaraskan penuh dengan Dokumen Pemodelan UML & SRS v1.0.
 // ==============================================================================
 
 // --- Opsi Fitur Radio ---
