@@ -111,11 +111,11 @@ Login sebagai `staff@` untuk melihat tombol MUTE dan kontrol, atau `pengunjung@`
 
 | Dashboard Staff | Alarm aktif |
 |---|---|
-| <img src="tampilan UI-refined/png/04 Dashboard - Staff - Normal.png" width="250" alt="Dashboard"/> | <img src="tampilan UI-refined/png/07 Dashboard - Alarm aktif.png" width="250" alt="Alarm"/> |
+| <img src="tampilan%20UI-refined/png/04 Dashboard - Staff - Normal.png" width="250" alt="Dashboard"/> | <img src="tampilan%20UI-refined/png/07 Dashboard - Alarm aktif.png" width="250" alt="Alarm"/> |
 
 | Grafik 24 jam | Kontrol Staff |
 |---|---|
-| <img src="tampilan UI-refined/png/10 Grafik - Ada data.png" width="250" alt="Grafik"/> | <img src="tampilan UI-refined/png/15 Kontrol - Staff - Normal.png" width="250" alt="Kontrol"/> |
+| <img src="tampilan%20UI-refined/png/10 Grafik - Ada data.png" width="250" alt="Grafik"/> | <img src="tampilan%20UI-refined/png/15 Kontrol - Staff - Normal.png" width="250" alt="Kontrol"/> |
 
 Uji cepat: matikan ESP32 → banner *"Perangkat offline"* muncul ≤ 20 detik. Tekan MUTE saat alarm aktif → buzzer berhenti ≤ 7 detik.
 
@@ -187,7 +187,7 @@ Project Link: [https://github.com/Ribersa/SmartRoomMonitor](https://github.com/R
 [stars-url]: https://github.com/Ribersa/SmartRoomMonitor/stargazers
 [issues-shield]: https://img.shields.io/github/issues/Ribersa/SmartRoomMonitor.svg?style=for-the-badge
 [issues-url]: https://github.com/Ribersa/SmartRoomMonitor/issues
-[product-screenshot]: tampilan UI-refined/png/04 Dashboard - Staff - Normal.png
+[product-screenshot]: tampilan%20UI-refined/png/04 Dashboard - Staff - Normal.png
 [Kotlin]: https://img.shields.io/badge/Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white
 [Kotlin-url]: https://kotlinlang.org/
 [Compose]: https://img.shields.io/badge/Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white
