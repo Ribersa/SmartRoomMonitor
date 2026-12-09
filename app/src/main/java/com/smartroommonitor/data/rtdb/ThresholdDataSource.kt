@@ -20,6 +20,8 @@ data class RoomThresholds(
     val lightDarkLux: Double = 40.0,
     val lightExternalHysteresisLux: Double = 200.0,
     val lampEmptyTimeoutSec: Int = 10,
+    val nightStartHour: Int = 22,
+    val nightEndHour: Int = 6,
 )
 
 class ThresholdDataSource(private val context: Context) {
@@ -40,6 +42,8 @@ class ThresholdDataSource(private val context: Context) {
                             lightDarkLux = snapshot.child("lightDarkLux").asDouble(40.0),
                             lightExternalHysteresisLux = snapshot.child("lightExternalHysteresisLux").asDouble(200.0),
                             lampEmptyTimeoutSec = snapshot.child("lampEmptyTimeoutSec").asInt(10),
+                            nightStartHour = snapshot.child("nightStartHour").asInt(22),
+                            nightEndHour = snapshot.child("nightEndHour").asInt(6),
                         )
                     )
                 }
