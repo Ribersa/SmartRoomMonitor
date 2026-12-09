@@ -10,6 +10,7 @@ secrets.h
 google-services.json
 *.keystore
 *.jks
+keystore.properties
 *.env
 credentials.json
 
