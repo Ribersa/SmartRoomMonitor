@@ -1,7 +1,7 @@
 <h1 align="center">
   SmartRoomMonitor 🏠
   <br>
-  <img src="https://github.com/Ribersa/SmartRoomMonitor/raw/main/tampilan%20UI-refined/png/04%20Dashboard%20-%20Staff%20-%20Normal.png" alt="SmartRoomMonitor dashboard" title="SmartRoomMonitor dashboard" width="250">
+  <img src="https://github.com/Ribersa/SmartRoomMonitor/raw/main/app/src/main/res/drawable/logo.svg" alt="SmartRoomMonitor logo" title="SmartRoomMonitor logo" width="192">
   <br>
 </h1>
 <p align="center" style="font-size: 1.2rem;">Primitives to build a simple, real-time, role-based IoT room monitor: ESP32-S3 sensors, Firebase sync, Android Compose UI.</p>
