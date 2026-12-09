@@ -1,0 +1,78 @@
+{
+  "users": {
+    "UID_STAFF_GANTI_DARI_AUTH": {
+      "role": "Staff",
+      "name": "Staff Pengelola Ruangan"
+    },
+    "UID_PENGUNJUNG_GANTI_DARI_AUTH": {
+      "role": "Pengunjung",
+      "name": "Pengunjung Ruangan"
+    },
+    "UID_DEVICE_GANTI_DARI_AUTH": {
+      "role": "Device",
+      "name": "ESP32-S3 Room1"
+    }
+  },
+  "room1": {
+    "current": {
+      "temperature": 28.6,
+      "humidity": 58.2,
+      "humidityLabel": "Nyaman",
+      "airDelta": 0,
+      "airLabel": "Memanaskan",
+      "airAqi": 1,
+      "airTvoc": 0,
+      "airEco2": 400,
+      "airWarmingUp": true,
+      "lightLux": 110.5,
+      "lightLabel": "Terang",
+      "presence": "tidak ada",
+      "presenceDetected": false,
+      "fanStatus": false,
+      "lampStatus": false,
+      "nightModeActive": false,
+      "timestamp": 1764000000000
+    },
+    "actuator": {
+      "fanMode": "auto",
+      "lampMode": "auto"
+    },
+    "alarm": {
+      "active": false,
+      "buzzer": false,
+      "status": "normal",
+      "reason": "none",
+      "mute": false
+    },
+    "thresholds": {
+      "tempFanOn": 31.0,
+      "tempFanHysteresis": 1.0,
+      "tempAlert": 35.0,
+      "airDeltaModerate": 80,
+      "airDeltaBad": 160,
+      "lightDarkLux": 40.0,
+      "lightExternalHysteresisLux": 200.0,
+      "lampEmptyTimeoutSec": 10,
+      "nightStartHour": 22,
+      "nightEndHour": 6
+    },
+    "history": {
+      "1764000000": {
+        "temperature": 28.6,
+        "humidity": 58.2,
+        "airDelta": 0,
+        "airAqi": 1,
+        "lightLux": 110.5,
+        "timestamp": 1764000000000
+      }
+    },
+    "events": {
+      "init_event": {
+        "timestamp": 1764000000000,
+        "type": "system_init",
+        "severity": "info",
+        "message": "Inisialisasi struktur database SmartRoomMonitor v0.9 (sinkron UML)"
+      }
+    }
+  }
+}

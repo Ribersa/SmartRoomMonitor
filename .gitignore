@@ -5,6 +5,8 @@
 
 # --- Kredensial & Secrets (PENTING: Jangan di-commit!) ---
 secrets.yaml
+secrets.h
+**/secrets.h
 google-services.json
 *.keystore
 *.jks
@@ -40,3 +42,7 @@ compile_commands.json
 Thumbs.db
 ehthumbs.db
 desktop.ini
+
+# --- Toolchain lokal ---
+arduino-cli.exe
+/SRS-SmartRoomMonitor-*.docx

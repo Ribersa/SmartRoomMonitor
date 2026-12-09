@@ -1,74 +1,30 @@
-# Sinkronisasi Spesifikasi Sensor Hardware & SRS v0.8
+# Sinkronisasi Spesifikasi Sensor Hardware, SRS v1.0 & UML
 **Proyek:** SmartRoomMonitor (Aplikasi Android & Node Sensor IoT ESP32-S3)  
-**Tujuan:** Menjembatani kebutuhan fungsional software (SRS v0.8) dengan implementasi perangkat keras nyata (ESP32-S3 + SHT30-D).
+**Baseline Dokumen:** [`SRS-SmartRoomMonitor-v1.0.md`](SRS-SmartRoomMonitor-v1.0.md) & Dokumen Pemodelan UML SmartRoomMonitor  
+**Kontrak Backend Resmi:** [`firebase/schema-v0.9.json`](../firebase/schema-v0.9.json) & [`firebase/database.rules.json`](../firebase/database.rules.json)
 
 ---
 
-## 1. Matriks Sinkronisasi: Kebutuhan SRS vs Sensor Hardware
+## 1. Matriks Sinkronisasi: SRS v1.0, UML & Hardware Fisik Asli
 
-| ID Kebutuhan (SRS) | Nama Kebutuhan SRS | Sensor / Aktuator Hardware | Karakteristik Output Sensor | Pemetaan Logika ke Software (SRS) | PIC |
-|---|---|---|---|---|---|
-| **FR-01** | Suhu & Peringatan Suhu Tinggi | **Sensirion SHT30-D** (I2C `0x44`) | Float (°C), resolusi 0.01°C, akurasi presisi ±0.2°C | Jika Suhu > 35°C $\rightarrow$ Trigger Banner/Badge, Bunyikan Buzzer, Catat Event Log. Debounce 60 detik. | M1 Syakir |
-| **FR-02** | Kontrol Kipas | **Driver MOSFET D4184 (GPIO 7)** + Kipas 5V | Output PWM LEDC 25 kHz | Mode: `Auto` / `ON` / `OFF`. Pada Auto: Kipas ON jika Suhu > 31°C, Kipas OFF jika Suhu $\le$ 30°C (Histeresis 1°C). | M1 Syakir |
-| **FR-03** | Kelembapan & Label | **Sensirion SHT30-D** (I2C `0x44`) | Float (% RH), akurasi ±2% RH | Pemetaan Label:<br>• `< 40%` : **Kering**<br>• `40% - 60%` : **Nyaman**<br>• `> 60%` : **Lembap** | M2 Zakariya |
-| **FR-04** | Grafik 24 Jam & Event Log | **SHT30-D & ENS160** | Array Data Historis (Time-series) | Agregasi data tiap 5 detik di Firebase untuk kalkulasi nilai Min, Max, Average per 24 jam. | M2 Zakariya |
-| **FR-05** | Kualitas Udara & Peringatan | **ScioSense ENS160** (I2C `0x52`) | Register Status, AQI (1-5 UBA), TVOC (ppb), eCO2 (ppm) | Pemetaan Label:<br>• Status Register `0x01`: **Memanaskan** (3 menit pertama, abaikan alarm)<br>• AQI 1-2: **Baik**<br>• AQI 3: **Sedang**<br>• AQI 4-5: **Buruk** $\rightarrow$ Trigger Banner & Buzzer | M3 Fattih |
-| **FR-06** | Bunyi Peringatan & Mute Darurat | **Buzzer Fisik Active (GPIO 6)** | Sinyal Digital Transistor Driver | Bunyi lokal independen internet jika ada status Buruk / Suhu Bahaya / Jam Malam. Mute via Firebase: Flag `alarm_muted = true` mematikan buzzer dalam $\le$ 7 detik. | M3 Fattih |
-| **FR-07** | Kehadiran & Peringatan Jam Malam | **HLK-LD2410 mmWave** (UART2 `GPIO 17/18`) | Telemetri State: None / Moving / Still | Pemetaan Status Kehadiran:<br>• None $\rightarrow$ **"tidak ada"**<br>• Moving $\rightarrow$ **"bergerak"**<br>• Still $\rightarrow$ **"diam"**<br>Jika jam 22:00-06:00 status $\neq$ "tidak ada" $\rightarrow$ Alarm Keamanan Malam. | M4 Deswiryawan |
-| **FR-08** | Kontrol Lampu | **Rohm BH1750** (I2C `0x23`) & **Relay 5V + Bohlam USB** | Iluminansi Integer (0 - 65535 Lux) | Mode: `Auto` / `ON` / `OFF`. Pada Auto: Lampu ON jika (Lux < 40) DAN (Kehadiran $\neq$ "tidak ada"). Lampu OFF jika (Lux $\ge$ 80) ATAU (Kehadiran "tidak ada" > 60 detik). | M4 Deswiryawan |
-| **FR-B02** | Dashboard & Status Offline | **ESP32-S3 Heartbeat Timestamp** | Epoch Timestamp (detik) dikirim tiap 5 dtk | Jika selisih `waktu_sekarang - device_timestamp > 15 detik` $\rightarrow$ Tampilkan Banner "Perangkat Offline". | Bersama |
+*(Catatan: Menggantikan asumsi pemodelan awal DHT22/MQ-135/LDR/PIR pada UML Hal. 39 dengan hardware fisik aktual.)*
 
----
-
-## 2. Struktur Skema Data Standar Firebase Realtime Database (NFR-07)
-
-```json
-{
-  "room1": {
-    "telemetry": {
-      "temperature": 28.6,
-      "humidity": 58.2,
-      "humidity_label": "Nyaman",
-      "air_quality_label": "Baik",
-      "air_quality_aqi": 2,
-      "air_quality_tvoc": 80,
-      "air_quality_eco2": 440,
-      "light_lux": 110,
-      "presence_state": "diam",
-      "device_timestamp": 1729015000
-    },
-    "controls": {
-      "fan_mode": "auto",
-      "fan_status": false,
-      "lamp_mode": "auto",
-      "lamp_status": false,
-      "alarm_muted": false
-    },
-    "thresholds": {
-      "temp_fan_on": 31.0,
-      "temp_fan_off": 30.0,
-      "temp_alert": 35.0,
-      "light_dark_threshold": 40,
-      "light_bright_threshold": 80,
-      "night_start": "22:00",
-      "night_end": "06:00"
-    },
-    "events": {
-      "-O8xyz123abc": {
-        "timestamp": 1729014900,
-        "type": "night_presence",
-        "severity": "danger",
-        "message": "Deteksi pergerakan di luar jam operasional (23:14)"
-      }
-    }
-  }
-}
-```
+| ID (SRS v1.0) | Use Case UML | Sensor / Aktuator Fisik | Path Firebase & Logika Firmware | PIC Modul |
+|---|---|---|---|---|
+| **FR-01** | UC-03 | **Sensirion SHT30-D** (I2C `0x44`) + Buzzer | `room1/current/temperature`. Jika `> tempAlert` (`35.0 °C`) → ESP32 bunyikan buzzer lokal, set `room1/alarm`, catat `room1/events` (`temp_high`, debounce 60 dtk). | M1 Syakir |
+| **FR-02** | UC-08 | **Driver MOSFET D4184 (GPIO 7)** + Kipas 5V | Staff tulis `room1/actuator/fanMode` (`auto`/`on`/`off`). ESP32 terapkan histeresis (`> 31 °C` ON, `<= 30 °C` OFF) dan kirim `room1/current/fanStatus`. | M1 Syakir |
+| **FR-03** | UC-04 | **ScioSense ENS160** (I2C `0x53`) + Buzzer | `room1/current/{airDelta, airLabel, airAqi, airWarmingUp}`. Warm-up 3 menit (`"Memanaskan"`, bebas alarm — **NFR-06**), lalu kunci baseline TVOC untuk hitung `airDelta`. Jika `airDelta >= 160` atau AQI >= 4 → `"Buruk"`, alarm & event `air_bad`. | M2 Zakariya |
+| **FR-04** | UC-07 | **SHT30-D, ENS160, BH1750** | ESP32 simpan sampel tiap **10 menit** ke `room1/history/{epochSec}` (144 titik / 24 jam, sesuai `limitToLast(144)`) + catat kejadian ke `room1/events`. | M2 Zakariya |
+| **FR-05** | UC-06 | **HLK-LD2410B mmWave 24 GHz** (UART1 `GPIO 17/18`) | 3-Layer Anti-False-Positive Validator + Gate 0 Back-Lobe Shield. Status `room1/current/presence`: `"tidak ada"`, `"bergerak"`, `"diam"`. Jam malam NTP WIB `22:00–06:00` → alarm & event `night_presence`. | M3 Deswiryawan |
+| **FR-06** | UC-10 | **Buzzer Pasif Active-LOW PNP (GPIO 6, VCC 3.3V)** | Berbunyi lokal walau internet putus (Core 1 otonom). Staff kirim `room1/alarm/mute = true` → ESP32 matikan buzzer `<= 7 detik` & perbarui `room1/alarm/status = "dibungkam"`. | M3 Deswiryawan |
+| **FR-07** | UC-05 | **Rohm BH1750** (I2C `0x23`) | `room1/current/{lightLux, lightLabel}`: `"Gelap"` (`< 40 lux`), `"Terang"` (`>= 40 lux`). | M4 Fattih |
+| **FR-08** | UC-09 | **Relay 1-Ch 5V Open-Drain (GPIO 15)** + Lampu 5V | Staff tulis `room1/actuator/lampMode` (`auto`/`on`/`off`). Pada `auto`: ON jika gelap (`< 40 lux`) & ada orang; OFF jika cahaya luar naik `+200 lux` (anti-optical-feedback) atau kosong `>= 10 detik`. Status balik ke `room1/current/lampStatus`. | M4 Fattih |
+| **FR-B01** | UC-01, 02, 11 | **Firebase Auth + RTDB Rules** | Login Email/Password. Peran di `users/{uid}/role`: `"Pengunjung"` (read-only), `"Staff"` (kontrol & mute), `"Device"` (ESP32). | Bersama |
+| **FR-B02** | UC-12 | **NTP Epoch Heartbeat (`timestamp` ms)** | ESP32 update `room1/current` tiap 3 detik dengan `timestamp` milidetik (13 digit). Jika `System.currentTimeMillis() - timestamp > 15_000` → banner `"Perangkat offline"`. | Bersama |
 
 ---
 
-## 3. Kompensasi Lintas Sensor (Cross-Sensor Compensation)
+## 2. Kompensasi Lintas Sensor (Cross-Sensor Compensation)
 
 1. Data suhu presisi (±0.2°C) dan kelembapan (±2% RH) dibaca dari **Sensirion SHT30-D** (`0x44`).
-2. ESP32-S3 menginjeksikan data suhu & RH dari SHT30-D ke register kompensasi **ScioSense ENS160** (`0x52`) setiap 10 detik.
-3. Ini menghilangkan penyimpangan pembacaan gas yang diakibatkan oleh perubahan mikroklimat ruangan tanpa terpengaruh panas internal sensor gas.
+2. ESP32-S3 menginjeksikan nilai suhu & RH dari SHT30-D ke register kompensasi **ScioSense ENS160** (`0x53`) pada setiap siklus evaluasi (`setTempAndHum`), dan mengunci baseline TVOC pada menit ke-2 hingga ke-3 masa pemanasan untuk menghasilkan `airDelta` yang stabil (**NFR-06**).
