@@ -10,6 +10,9 @@ SensorManager::SensorManager()
     _ens160Ok(false),
     _bh1750Ok(false),
     _radarOk(false),
+    _suhuValidTerakhir(0.0f),
+    _kelembapanValidTerakhir(0.0f),
+    _adaBacaanSuhu(false),
     _bootMillis(0),
     _tvocBaseline(0.0f),
     _baselineSampleSum(0),
@@ -196,6 +199,17 @@ TelemetriData SensorManager::bacaSemua(float darkLuxThreshold, uint16_t airDelta
     _radar.read();
     d.kelembapan = _sht30.readHumidity();
     _radar.read();
+
+    // NFR-02: glitch pembacaan I2C tidak boleh terkirim sebagai 0.0 °C / 0 % RH.
+    // Pakai bacaan valid terakhir; sebelum ada bacaan valid, biarkan NAN.
+    if (!isnan(d.suhu) && !isnan(d.kelembapan)) {
+      _suhuValidTerakhir = d.suhu;
+      _kelembapanValidTerakhir = d.kelembapan;
+      _adaBacaanSuhu = true;
+    } else if (_adaBacaanSuhu) {
+      d.suhu = _suhuValidTerakhir;
+      d.kelembapan = _kelembapanValidTerakhir;
+    }
 
     if (!isnan(d.kelembapan)) {
       if (d.kelembapan < 40.0f) d.labelKelembapan = "Kering";

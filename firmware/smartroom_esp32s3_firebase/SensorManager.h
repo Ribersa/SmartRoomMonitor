@@ -66,6 +66,11 @@ private:
   bool _bh1750Ok;
   bool _radarOk;
 
+  // NFR-02: bacaan SHT30-D valid terakhir, dipakai saat glitch I2C (hindari 0.0 °C).
+  float _suhuValidTerakhir;
+  float _kelembapanValidTerakhir;
+  bool _adaBacaanSuhu;
+
   unsigned long _bootMillis;
   float _tvocBaseline;
   uint32_t _baselineSampleSum;
