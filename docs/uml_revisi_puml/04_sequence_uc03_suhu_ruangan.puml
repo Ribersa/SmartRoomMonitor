@@ -1,5 +1,5 @@
 @startuml
-title 4.3 UC-03 Memantau suhu ruangan (Revisi SRS v0.9 FR-01, FR-06, NFR-03)
+title 4.3 UC-03 Memantau suhu ruangan (Revisi SRS v1.0 FR-01, FR-06, NFR-03)
 skinparam monochrome true
 skinparam shadowing false
 skinparam defaultFontName Calibri

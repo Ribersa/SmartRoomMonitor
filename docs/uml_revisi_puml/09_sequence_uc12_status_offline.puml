@@ -1,0 +1,41 @@
+@startuml
+title 4.12 UC-12 Status offline perangkat (Revisi SRS v1.0 FR-B02, NFR-02)
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Calibri
+
+actor "Pengunjung / Staff" as User
+participant "Aplikasi Android" as App
+database "RealtimeDatabase" as DB
+participant "ESP32-S3" as ESP
+database "Room (cache lokal)" as Cache
+
+User -> App : bukaDashboard()
+activate App
+App -> Cache : baca snapshot terakhir
+Cache --> App : snapshot (jika tersedia)
+App -> DB : getReference("room1/current").addValueEventListener()
+
+loop setiap 3 detik (INTERVAL_TELEMETRI_PUSH_MS)
+  activate ESP
+  ESP -> ESP : sinkron NTP WIB (UTC+7)
+  ESP -> DB : PUT room1/current {..., timestamp (epoch milidetik)}
+  deactivate ESP
+end
+
+loop setiap 1 detik (DashboardViewModel)
+  App -> App : selisih = System.currentTimeMillis() - timestamp
+
+  alt timestamp == 0 atau selisih > 15.000 ms
+    App -> App : tampilkan banner "Perangkat offline"
+    App -> App : pertahankan data terakhir (current / cache Room)
+  else selisih <= 15.000 ms
+    App -> App : sembunyikan banner + status "Tersambung"
+  end
+end
+
+DB --> App : onDataChange(currentSnapshot) setelah koneksi pulih
+App -> App : render data terbaru, banner offline hilang
+deactivate App
+
+@enduml

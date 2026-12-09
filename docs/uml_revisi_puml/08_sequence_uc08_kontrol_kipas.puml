@@ -1,0 +1,52 @@
+@startuml
+title 4.8 UC-08 Mengontrol kipas (Revisi SRS v1.0 FR-02, NFR-01)
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Calibri
+
+actor "Staff" as Staff
+participant "Aplikasi Android" as App
+database "RealtimeDatabase" as DB
+participant "ESP32-S3 + FanManager\n(MOSFET D4184 GPIO 7)" as ESP
+
+Staff -> App : bukaKontrol()
+activate App
+App -> DB : getReference("room1/actuator").addValueEventListener()
+App -> DB : getReference("room1/current").addValueEventListener()
+
+Staff -> App : pilihMode("Otomatis" / "Selalu ON" / "Selalu OFF")
+App -> DB : PUT room1/actuator/fanMode = "auto" / "on" / "off"
+deactivate App
+
+loop setiap 2 detik (INTERVAL_CONTROL_POLL_MS)
+  activate ESP
+  ESP -> DB : GET room1/actuator
+  ESP -> ESP : FanManager.setModeFromString(fanMode)
+
+  alt fanMode == "on"
+    ESP -> ESP : kipas ON (MOSFET HIGH)
+  else fanMode == "off"
+    ESP -> ESP : kipas OFF (MOSFET LOW)
+  else fanMode == "auto"
+    ESP -> ESP : bacaSuhu() dari SHT30-D (I2C 0x44)
+    alt suhu > tempFanOn (default 31.0 C)
+      ESP -> ESP : kipas ON
+    else suhu <= tempFanOn - tempFanHysteresis (default 30.0 C)
+      ESP -> ESP : kipas OFF
+    else suhu di antara 30.0-31.0 C
+      ESP -> ESP : pertahankan status sebelumnya (histeresis)
+    end
+  end
+  deactivate ESP
+end
+
+loop setiap 3 detik (INTERVAL_TELEMETRI_PUSH_MS)
+  activate ESP
+  ESP -> DB : PUT room1/current {fanStatus, timestamp}
+  deactivate ESP
+
+  DB --> App : onDataChange(actuatorSnapshot, currentSnapshot)
+  App -> App : renderMode(fanMode) + renderFanStatus(fanStatus)
+end
+
+@enduml
