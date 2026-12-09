@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>SmartRoomMonitor — Logo</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #F4F2EE; display: grid; place-items: center; min-height: 100vh; margin: 0; }
+  .wrap { text-align: center; }
+  button { margin-top: 16px; padding: 10px 20px; font-size: 14px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="logo"></div>
+  <br>
+  <button onclick="download()">Unduh SVG</button>
+</div>
+<script>
+  // ponytail: single static logo, add variants (dark/mono) when needed.
+  const S = (tag, attrs, children = []) => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    for (const c of children) el.appendChild(c);
+    return el;
+  };
+  const T = (txt) => document.createTextNode(txt);
+
+  function buildLogo() {
+    const svg = S('svg', {
+      xmlns: 'http://www.w3.org/2000/svg',
+      viewBox: '0 0 192 192',
+      width: 192, height: 192, role: 'img', 'aria-label': 'SmartRoomMonitor logo'
+    });
+
+    // bg rounded square
+    svg.appendChild(S('rect', { x: 8, y: 8, width: 176, height: 176, rx: 40, fill: '#1A1815' }));
+
+    // house outline
+    const house = S('path', {
+      d: 'M48 100 L96 60 L144 100 V140 a8 8 0 0 1 -8 8 H56 a8 8 0 0 1 -8 -8 Z',
+      fill: 'none', stroke: '#FBF9F6', 'stroke-width': 9,
+      'stroke-linejoin': 'round', 'stroke-linecap': 'round'
+    });
+    svg.appendChild(house);
+
+    // radar sweep (success green)
+    svg.appendChild(S('path', {
+      d: 'M96 132 A36 36 0 0 1 122 106',
+      fill: 'none', stroke: '#7FC3A2', 'stroke-width': 9, 'stroke-linecap': 'round'
+    }));
+    // person dot (warm white)
+    svg.appendChild(S('circle', { cx: 96, cy: 118, r: 10, fill: '#FBF9F6' }));
+
+    // live pulse dot (danger red)
+    svg.appendChild(S('circle', { cx: 144, cy: 52, r: 12, fill: '#96281B', stroke: '#F4F2EE', 'stroke-width': 5 }));
+
+    // wordmark
+    const text = S('text', {
+      x: 96, y: 178, 'text-anchor': 'middle',
+      'font-family': 'system-ui, sans-serif', 'font-size': 15,
+      'font-weight': 700, fill: '#1A1815'
+    });
+    text.appendChild(T('SmartRoomMonitor'));
+    svg.appendChild(text);
+
+    return svg;
+  }
+
+  const svg = buildLogo();
+  document.getElementById('logo').appendChild(svg);
+
+  function download() {
+    const clone = buildLogo();
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const blob = new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'logo.svg';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+</script>
+</body>
+</html>
