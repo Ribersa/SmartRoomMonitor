@@ -16,14 +16,12 @@
   <button onclick="download()">Unduh SVG</button>
 </div>
 <script>
-  // ponytail: single static logo, add variants (dark/mono) when needed.
   const S = (tag, attrs, children = []) => {
     const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
     for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
     for (const c of children) el.appendChild(c);
     return el;
   };
-  const T = (txt) => document.createTextNode(txt);
 
   function buildLogo() {
     const svg = S('svg', {
@@ -33,35 +31,37 @@
     });
 
     // bg rounded square
-    svg.appendChild(S('rect', { x: 8, y: 8, width: 176, height: 176, rx: 40, fill: '#1A1815' }));
-
-    // house outline
-    const house = S('path', {
-      d: 'M48 100 L96 60 L144 100 V140 a8 8 0 0 1 -8 8 H56 a8 8 0 0 1 -8 -8 Z',
-      fill: 'none', stroke: '#FBF9F6', 'stroke-width': 9,
-      'stroke-linejoin': 'round', 'stroke-linecap': 'round'
-    });
-    svg.appendChild(house);
-
-    // radar sweep (success green)
-    svg.appendChild(S('path', {
-      d: 'M96 132 A36 36 0 0 1 122 106',
-      fill: 'none', stroke: '#7FC3A2', 'stroke-width': 9, 'stroke-linecap': 'round'
+    svg.appendChild(S('rect', {
+      x: 8, y: 8, width: 176, height: 176, rx: 40,
+      fill: '#1A1815', stroke: '#332F28', 'stroke-width': 2
     }));
-    // person dot (warm white)
-    svg.appendChild(S('circle', { cx: 96, cy: 118, r: 10, fill: '#FBF9F6' }));
 
-    // live pulse dot (danger red)
-    svg.appendChild(S('circle', { cx: 144, cy: 52, r: 12, fill: '#96281B', stroke: '#F4F2EE', 'stroke-width': 5 }));
+    // roof with clean eave overhang
+    svg.appendChild(S('path', {
+      d: 'M42 93 L96 49 L150 93',
+      fill: 'none', stroke: '#FBF9F6', 'stroke-width': 8.5,
+      'stroke-linejoin': 'round', 'stroke-linecap': 'round'
+    }));
 
-    // wordmark
-    const text = S('text', {
-      x: 96, y: 178, 'text-anchor': 'middle',
-      'font-family': 'system-ui, sans-serif', 'font-size': 15,
-      'font-weight': 700, fill: '#1A1815'
-    });
-    text.appendChild(T('SmartRoomMonitor'));
-    svg.appendChild(text);
+    // room walls & rounded base
+    svg.appendChild(S('path', {
+      d: 'M54 83 V133 A10 10 0 0 0 64 143 H128 A10 10 0 0 0 138 133 V83',
+      fill: 'none', stroke: '#FBF9F6', 'stroke-width': 8.5,
+      'stroke-linejoin': 'round', 'stroke-linecap': 'round'
+    }));
+
+    // concentric radar waves centered at sensor node (96, 122)
+    svg.appendChild(S('path', {
+      d: 'M74.79 100.79 A30 30 0 0 1 117.21 100.79',
+      fill: 'none', stroke: '#4D7E66', 'stroke-width': 7, 'stroke-linecap': 'round'
+    }));
+    svg.appendChild(S('path', {
+      d: 'M83.27 109.27 A18 18 0 0 1 108.73 109.27',
+      fill: 'none', stroke: '#7FC3A2', 'stroke-width': 7, 'stroke-linecap': 'round'
+    }));
+
+    // sensor / presence node
+    svg.appendChild(S('circle', { cx: 96, cy: 122, r: 6, fill: '#FBF9F6' }));
 
     return svg;
   }
